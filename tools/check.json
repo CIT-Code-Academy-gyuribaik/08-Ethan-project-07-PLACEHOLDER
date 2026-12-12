@@ -1,0 +1,618 @@
+{
+"width": 1280,
+"height": 720,
+"steps": [
+{
+"goto": "index.html?mute=1"
+},
+{
+"waitFor": "window.__px && __px.ready",
+"timeout": 20000
+},
+{
+"eval": "localStorage.clear();1"
+},
+{
+"wait": 300
+},
+{
+"key": "ArrowRight",
+"action": "down"
+},
+{
+"waitFor": "__px.state().x>595",
+"timeout": 9000
+},
+{
+"key": "ArrowRight",
+"action": "up"
+},
+{
+"wait": 400
+},
+{
+"shot": "shots/k_anna.png"
+},
+{
+"key": "KeyE",
+"action": "press",
+"ms": 80
+},
+{
+"wait": 500
+},
+{
+"log": "talking to Anna (hold 3)"
+},
+{
+"eval": "(({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state})=>({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state}))(__px.state())"
+},
+{
+"key": "KeyE",
+"action": "press",
+"ms": 80
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 80
+},
+{
+"key": "KeyE",
+"action": "press",
+"ms": 80
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 80
+},
+{
+"key": "KeyE",
+"action": "press",
+"ms": 80
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 80
+},
+{
+"wait": 250
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 80
+},
+{
+"wait": 250
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 80
+},
+{
+"wait": 250
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 80
+},
+{
+"wait": 250
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 80
+},
+{
+"wait": 250
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 80
+},
+{
+"wait": 250
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 80
+},
+{
+"wait": 500
+},
+{
+"log": "free again"
+},
+{
+"eval": "(({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state})=>({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state}))(__px.state())"
+},
+{
+"key": "ArrowRight",
+"action": "down"
+},
+{
+"waitFor": "__px.state().x>716",
+"timeout": 9000
+},
+{
+"key": "ArrowRight",
+"action": "up"
+},
+{
+"waitFor": "__px.state().step==='greet'",
+"timeout": 20000
+},
+{
+"wait": 200
+},
+{
+"key": "KeyE",
+"action": "press",
+"ms": 80
+},
+{
+"wait": 300
+},
+{
+"log": "said the line"
+},
+{
+"eval": "(({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state})=>({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state}))(__px.state())"
+},
+{
+"log": "continue from a save on the road"
+},
+{
+"eval": "localStorage.setItem('npc07.walk', JSON.stringify({area:'road',x:3540,got:['village:0','road:1'],deaths:3}));1"
+},
+{
+"goto": "index.html?mute=1&b=1"
+},
+{
+"waitFor": "window.__px && __px.ready",
+"timeout": 20000
+},
+{
+"wait": 400
+},
+{
+"shot": "shots/k_continue.png"
+},
+{
+"key": "KeyC",
+"action": "press",
+"ms": 80
+},
+{
+"waitFor": "__px.state().area==='road'",
+"timeout": 9000
+},
+{
+"wait": 900
+},
+{
+"eval": "(({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state})=>({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state}))(__px.state())"
+},
+{
+"key": "ArrowRight",
+"action": "down"
+},
+{
+"wait": 250
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 150
+},
+{
+"wait": 80
+},
+{
+"key": "ArrowRight",
+"action": "up"
+},
+{
+"eval": "(({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state})=>({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state}))(__px.state())"
+},
+{
+"wait": 600
+},
+{
+"key": "KeyR",
+"action": "press",
+"ms": 80
+},
+{
+"wait": 1100
+},
+{
+"log": "R retried"
+},
+{
+"eval": "(({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state})=>({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state}))(__px.state())"
+},
+{
+"perf": {
+"seconds": 4
+}
+},
+{
+"log": "the resist moment"
+},
+{
+"goto": "index.html?mute=1&at=road&from=2880"
+},
+{
+"waitFor": "window.__px && __px.ready",
+"timeout": 20000
+},
+{
+"key": "ArrowRight",
+"action": "down"
+},
+{
+"wait": 700
+},
+{
+"key": "ArrowRight",
+"action": "up"
+},
+{
+"wait": 260
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 60
+},
+{
+"wait": 260
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 60
+},
+{
+"wait": 260
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 60
+},
+{
+"wait": 260
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 60
+},
+{
+"wait": 260
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 60
+},
+{
+"wait": 260
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 60
+},
+{
+"wait": 260
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 60
+},
+{
+"wait": 260
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 60
+},
+{
+"wait": 260
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 60
+},
+{
+"wait": 260
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 60
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 30
+},
+{
+"wait": 50
+},
+{
+"wait": 300
+},
+{
+"eval": "(({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state})=>({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state}))(__px.state())"
+},
+{
+"eval": "__px.state().broken"
+},
+{
+"log": "the ending, with a typed name"
+},
+{
+"goto": "index.html?mute=1&at=unfinished&from=6000"
+},
+{
+"waitFor": "window.__px && __px.ready",
+"timeout": 20000
+},
+{
+"wait": 300
+},
+{
+"eval": "import('./area.js').then(m=>{m.live.sim.finish();return 1})"
+},
+{
+"wait": 2800
+},
+{
+"shot": "shots/k_name.png"
+},
+{
+"type": "Sam"
+},
+{
+"key": "Enter",
+"action": "press",
+"ms": 80
+},
+{
+"wait": 5600
+},
+{
+"shot": "shots/k_end.png"
+},
+{
+"eval": "(({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state})=>({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state}))(__px.state())"
+},
+{
+"key": "Space",
+"action": "press",
+"ms": 80
+},
+{
+"waitFor": "__px.state().area==='village'",
+"timeout": 9000
+},
+{
+"eval": "(({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state})=>({area,x,y,step,day,hold,got,deaths,objective,say,done,named,state}))(__px.state())"
+}
+]
+}
