@@ -9,7 +9,7 @@
   360
  ],
  "start": [
-  0.11719,
+  0.28125,
   1
  ],
  "seed": 1,
@@ -4674,6 +4674,138 @@
    "role": "mass",
    "shape": {
     "box": [
+     0.28437,
+     0.57778,
+     0.02813,
+     0.04444
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r18",
+    "body": 2,
+    "cast": "slab"
+   },
+   "tone": 5914674
+  },
+  {
+   "id": "l_wood_89",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.33125,
+     0.53333,
+     0.02813,
+     0.04444
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r18",
+    "body": 2,
+    "cast": "slab"
+   },
+   "tone": 5914674
+  },
+  {
+   "id": "l_wood_90",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.37812,
+     0.57778,
+     0.02813,
+     0.04444
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r18",
+    "body": 2,
+    "cast": "slab"
+   },
+   "tone": 5914674
+  },
+  {
+   "id": "l_wood_91",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.425,
+     0.6,
+     0.025,
+     0.04444
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r18",
+    "body": 2,
+    "cast": "slab"
+   },
+   "tone": 5914674
+  },
+  {
+   "id": "l_wood_92",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.46875,
+     0.55556,
+     0.025,
+     0.04444
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r18",
+    "body": 2,
+    "cast": "slab"
+   },
+   "tone": 5914674
+  },
+  {
+   "id": "l_wood_93",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.50938,
+     0.6,
+     0.03125,
+     0.04444
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r18",
+    "body": 2,
+    "cast": "slab"
+   },
+   "tone": 5914674
+  },
+  {
+   "id": "l_wood_94",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
      0.48125,
      0.82222,
      0.02187,
@@ -4691,7 +4823,7 @@
    "tone": 5914674
   },
   {
-   "id": "l_wood_89",
+   "id": "l_wood_95",
    "plane": "play",
    "role": "mass",
    "shape": {
@@ -4713,7 +4845,7 @@
    "tone": 5914674
   },
   {
-   "id": "l_wood_90",
+   "id": "l_wood_96",
    "plane": "play",
    "role": "mass",
    "shape": {

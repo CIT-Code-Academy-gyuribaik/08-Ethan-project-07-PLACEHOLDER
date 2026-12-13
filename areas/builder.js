@@ -1,9 +1,8 @@
 // @ts-check
 // Turns a area's places (world px) into the brief the plan is made from. Used by tools/brief.mjs only.
-const H = 360;
 /** @param {any} def */
 export function makeBrief(def) {
-  const W = def.width, f = (/** @type {number} */ v) => +v.toFixed(5);
+  const W = def.width, H = def.height ?? 360, f = (/** @type {number} */ v) => +v.toFixed(5);
   /** @type {any[]} */ const shapes = []; /** @type {any[]} */ const lamps = []; /** @type {any[]} */ const crowns = [];
   const box = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => [f(x / W), f(y / H), f(w / W), f(h / H)];
   let n = 0;
@@ -53,7 +52,7 @@ crowns.push({ x, y: t, r: r * 1.15 });
   def.build(b);
   for (const [a, z, y, zone] of def.ground) b.add('g_' + zone, 'play', b.B(a, y, z - a, H - y), def.zones[zone].tone, { cast: 'slab' });
   for (const [a, z, y, zone] of def.ledges) b.add('l_' + zone, 'play', b.B(a, y, z - a, 16), def.zones[zone].tone, { cast: 'slab' });
-  for (const [k, c] of Object.entries(def.tones ?? {})) b.add('tone_' + k, 'play', b.B(-0 + 2, 356, 2, 2), /** @type {string} */ (c));      // ramps the painters need, hidden under the ground
-  return { crowns, size: [640, H], scene: [W / 640, 1], start: [f(def.start / W), 1], planes: ['mid', 'far'], backdrop: true, shapes,
+  for (const [k, c] of Object.entries(def.tones ?? {})) b.add('tone_' + k, 'play', b.B(-0 + 2, H - 4, 2, 2), /** @type {string} */ (c));      // ramps the painters need, hidden under the ground
+  return { crowns, size: [640, 360], scene: [W / 640, H / 360], start: [f(def.start / W), 1], planes: ['mid', 'far'], backdrop: true, shapes,
     light: { ...def.light, lamps, mirrors: [] }, motion: [], regions: def.regions ? def.regions.map((/** @type {any} */ r) => ({ name: r[0], box: box(r[1], r[2], r[3], r[4]) })) : [] };
 }

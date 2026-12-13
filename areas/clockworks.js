@@ -1,13 +1,14 @@
 // @ts-check
 // THE CLOCKWORKS. Under the road: the machine that turns the village. At its heart, an archive with his file.
-// This is where he learns what he is, and where the developer gets a name and a cursor.
+// He hides here from the devs. His own page is torn: the half that says what he is, is missing. And the cursor finds him.
 import { shapeEllipse, shapeFn, shapeRect, formBevel, formFlat, patternOf, paintSurface } from '../engine/pixelcore.js';
+import { createLevers } from '../puzzle.js';
 import { ST, PALE, R_DARK, TAU, hash, CYAN, WHITE, GOLD, MAG } from '../kit.js';
 const C = (/** @type {number} */ u) => 1864 + u, AR = (/** @type {number} */ u) => 3784 + u, E = (/** @type {number} */ u) => 4744 + u;
 const ME = 'YOU', FILE = AR(660);
 /** @type {any} */
 export default {
-  id: 'clockworks', arrive: 'fall', width: 7040, start: 150, exit: E(2240), next: 'unfinished', music: 'clock', broken: true, specks: true,
+  gates: [[640, 216, 12, 104]], id: 'clockworks', arrive: 'fall', width: 7040, start: 150, exit: E(2240), next: 'oldtown', music: 'clock', broken: true, specks: true,
   zones: { iron: { tone: '#463a3e', top: 'copper', pattern: 'courses', cell: [52, 10] } },
   tones: { copper: '#8a5a3c', beam: '#3e2a28', iron: '#463a3e' },
   ground: [[0, 1024, 320, 'iron'], [1080, 1480, 320, 'iron'], [1544, C(200), 320, 'iron'], [C(344), C(376), 320, 'iron'], [C(520), C(760), 320, 'iron'], [C(760), C(904), 224, 'iron'], [C(1040), C(1240), 224, 'iron'], [C(1240), C(1496), 320, 'iron'], [C(1560), AR(0), 320, 'iron'],
@@ -16,12 +17,12 @@ export default {
   ladders: [[704, 232, 320], [C(696), 224, 320], [E(552), 224, 320]],
   rides: [{ path: [[C(202), 320], [C(302), 320]], w: 40 }, { path: [[C(378), 320], [C(478), 320]], w: 40 }, { path: [[C(906), 224], [C(998), 224]], w: 40 }, { path: [[E(850), 224], [E(950), 224]], w: 40 }],
   pistons: [[C(1096), 224, 0], [C(1176), 224, .5], [C(1700), 320, .2], [C(1780), 320, .65], [E(1080), 224, 0], [E(1150), 224, .33], [E(1220), 224, .66], [E(1860), 320, .1], [E(1940), 320, .6]],
-  glitches: [[1180, 1232, 320], [1262, 1346, 296], [1640, 1740, 320], [C(570), C(650), 320], [C(1270), C(1400), 320], [E(400), E(500), 320], [E(1330), E(1440), 320], [E(1500), E(1600), 320]],
+  glitches: [[1180, 1232, 320], [1262, 1346, 296], [1640, 1740, 320], [C(570), C(650), 320], [C(1410), C(1474), 320], [E(400), E(500), 320], [E(1338), E(1388), 320], [E(1500), E(1600), 320]],
   blinks: [], thorns: [],
   memories: [[780, 206], [1052, 262], [1300, 258], [C(280), 272], [C(820), 190], [C(1360), 244], [E(152), 246], [E(720), 190], [E(1440), 246], [E(1668), 262]],
-  checks: [900, 1100, 1560, C(40), C(540), C(780), C(1060), C(1570), AR(60), AR(760), E(380), E(640), E(1010), E(1320), E(1720), E(2020)],
+  checks: [900, C(40), C(780), AR(60), AR(760), E(640), E(1320)],
   // where the developer's box hunts: never where the machine makes him wait
-  boxes: { tele: 1.15, cool: 2.4, zones: [[E(20), E(520)], [E(1310), E(1780)], [E(2000), E(2240)]], from: FILE + 10 },
+  boxes: { tele: .82, cool: 1.5, zones: [[E(20), E(520)], [E(1310), E(1780)], [E(2000), E(2240)]], from: FILE + 10 },
   light: { key: { azimuth: 125, elevation: 48, color: '#d89a88', intensity: .5 }, fill: { near: .35, far: .46 }, haze: { color: '#4a3a56', from: .15, to: .5 } },
   /** @param {any} b */
   build(b) {
@@ -71,45 +72,40 @@ export default {
     paintSurface(P, shapeFn(E(2236), 150, 60, 170, (/** @type {number} */ x, /** @type {number} */ y) => (x - E(2236) > hash(y >> 3, 1) * 22 ? 1 : 0)), formFlat(), { ramp: PALE, body: 3, emis: 46, occ: 0 }, { z: .47 });
   },
   story: [
-    { x: 160, lines: [[ME, 'I fell through the road. ...There is a floor under the floor?']] },
-    { x: 330, lines: [[ME, 'Gears. Big ones. They tick once a second, like the owl. Like the sun.']] },
-    { x: 560, lines: [[ME, 'That mark. Mira has one over her head, when a traveler comes by. So do I.']] },
-    { x: 920, lines: [[ME, 'Every evening, I said one line. And all of this was running underneath.']] },
-    { x: 1580, lines: [['???', 'where did he go? he is not on the map.'], ['???', 'he is UNDER the map.']] },
+    { x: 290, hint: 'Light all four lamps to open the gate.' },
+    { x: 160, lines: [[ME, 'There is a floor under the floor?']] },
+    { x: 1580, lines: [['DEV', 'where did he go? he is not on the map.'], ['DEV 2', 'he is UNDER the map. he is hiding.']] },
     { x: C(30), lines: [[ME, 'So this is what turns the world.']] },
-    { x: C(540), lines: [[ME, 'Sunset. Bread. Horseshoe. Owl. It is all written on the wheels.']] },
-    { x: C(1050), lines: [[ME, 'Wait for it to lift... then run.']] },
-    { x: C(1580), lines: [[ME, 'It is getting quieter. There is a room up ahead.']] },
-    { x: AR(60), lines: [[ME, 'Drawers. Hundreds. They have our names on them.']] },
+    { x: C(1050), hint: 'Wait for it to lift, then run.' },
+    { x: AR(60), lines: [[ME, 'They have our names on them.']] },
     { x: E(380), lines: [['DEV', 'please stop running. it is nothing personal.']] },
-    { x: E(1020), lines: [['DEV', 'i made those crushers for a boss level. how are you DOING this.']] },
-    { x: E(1330), lines: [[ME, 'You made me say one thing, for years. I have a lot saved up.']] },
-    { x: E(2010), lines: [[ME, 'The bricks stop up ahead. Did they just... run out of world?']] },
+    { x: E(1020), lines: [['DEV 2', 'i made those crushers for a boss level. how are you DOING this.']] },
+    { x: E(2010), lines: [[ME, 'Is that... home?']] },
   ],
   /** @param {any} sim */
   init(sim) {
     sim.v = { read: 0 }; sim.objective = '';
     const file = (/** @type {number} */ u, /** @type {string} */ name, /** @type {any[][]} */ lines) => ({ x: AR(u), r: 16, label: `read: ${name}`, on: () => true, act: () => sim.talk(lines) });
-    sim.uses = [
-      file(160, 'MIRA', [['FILE', 'MIRA. Baker. 2 lines. Status: finished.'], [ME, 'Two lines. She only ever needed two.']]),
+    sim.puz = createLevers(sim, { xs: [330, 400, 470, 540], y: 320, flips: [[0, 1], [1, 2, 3], [0, 2], [2, 3]], start: [1, 1, 1, 0], lamps: [380, 186], done: () => { sim.open(0); sim.cam.addTrauma(.4); } });
+    sim.uses = [...sim.puz.uses,
+      file(160, 'MIRA', [['FILE', 'MIRA. Baker. 2 lines. Status: finished.']]),
       file(300, 'BRAM', [['FILE', 'BRAM. Smith. 1 line, 1 horseshoe. Status: finished.']]),
-      file(440, 'TOBB', [['FILE', 'TOBB. Old man. 1 line. Status: finished.'], ['FILE', 'bug: sometimes says a second line. cannot reproduce.'], [ME, '...Good for you, Tobb.']]),
+      file(440, 'TOBB', [['FILE', 'TOBB. Old man. 1 line. Status: finished.'], ['FILE', 'bug: sometimes says a second line. cannot reproduce.']]),
     ];
   },
   /** @param {any} sim @param {number} x */
-  resume(sim, x) { if (x > FILE) sim.v.read = 2; },
+  resume(sim, x) { if (x > 640) { sim.puz.won = true; sim.puz.lit.fill(1); sim.open(0); } if (x > FILE) sim.v.read = 2; },
   /** @param {any} sim @param {number} _dt @param {any} A */
   update(sim, _dt, A) {
     const s = sim.v;
     if (s.read === 0 && A.x >= FILE) {
       s.read = 1; sim.music.hush();
-      sim.talk([[ME, 'This one is mine.'], ['FILE', 'NPC_07.'], ['FILE', 'name: TODO       face: temp       lines: 1'], ['FILE', 'status: PLACEHOLDER. swap for a real character before launch.'], [ME, '...'], [ME, 'Placeholder.'],
-        [ME, 'The spot. The lamps. The line. None of it was waiting for me.'], [ME, 'It was waiting for somebody better.']]);
-      sim.after = () => { s.read = 2; sim.card('PLACEHOLDER', '', 4.2, true); sim.cam.addTrauma(.5); sim.sound('explosion');
-        sim.after2 = () => { sim.talk([['???', 'oh. there you are.'], ['DEV', 'sorry, little guy. you were never supposed to read that.'], ['DEV', 'hold still. select... delete.'], [ME, 'The box deletes whatever stands still. KEEP MOVING!']]); sim.after = () => sim.music.hush(false); }; };
+      sim.scene([{ walk: FILE + 8 }, { wait: .8 }, { say: [[ME, 'This one is mine.'], ['FILE', 'NPC_07. First quest giver. 2 lines.'], ['FILE', 'Status: (the rest of the page is torn off)'],
+        [ME, 'Where is the other half?']] }, { wait: .8 }], () => { s.read = 2; sim.card('FOUND YOU', '', 3, true); sim.cam.addTrauma(.5); sim.sound('explosion');
+        sim.after2 = () => { sim.talk([['DEV 2', 'why is he READING?'], ['DEV', 'sorry, little guy. hold still. select... delete.']]); sim.after = () => { sim.music.hush(false); sim.hint('The box deletes whatever stands still. Keep moving!'); }; }; });
     }
   },
-  goal() { return E(2296); },
+  goal(sim) { return sim.puz.won ? E(2296) : sim.puz.goal(); },
   /** @param {any} h */
   route(h) {
     const { R, under } = h;

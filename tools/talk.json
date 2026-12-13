@@ -1,0 +1,89 @@
+{
+"width": 1280,
+"height": 720,
+"steps": [
+{
+"goto": "index.html?mute=1"
+},
+{
+"waitFor": "window.__px && __px.ready",
+"timeout": 20000
+},
+{
+"wait": 300
+},
+{
+"key": "ArrowRight",
+"action": "down"
+},
+{
+"waitFor": "__px.state().x>595",
+"timeout": 9000
+},
+{
+"key": "ArrowRight",
+"action": "up"
+},
+{
+"wait": 400
+},
+{
+"eval": "import('./area.js').then(m=>{window.L=m.live;window.seen=[];let p='';setInterval(()=>{const s=L.sim,l=s.say?s.say[0]+': '+s.say[1]:'-';if(l!==p){p=l;seen.push(l+' ['+s.hold+']')}},10);return 1})"
+},
+{
+"key": "KeyE",
+"action": "press",
+"ms": 60
+},
+{
+"wait": 1500
+},
+{
+"key": "KeyE",
+"action": "press",
+"ms": 60
+},
+{
+"wait": 1500
+},
+{
+"key": "KeyE",
+"action": "press",
+"ms": 60
+},
+{
+"wait": 1500
+},
+{
+"key": "KeyE",
+"action": "press",
+"ms": 60
+},
+{
+"wait": 1200
+},
+{
+"shot": "shots/t1.png"
+},
+{
+"log": "after the last E: must be free (no line, hold 0)"
+},
+{
+"eval": "[__px.state().say,__px.state().hold,seen]"
+},
+{
+"key": "KeyE",
+"action": "press",
+"ms": 60
+},
+{
+"wait": 1200
+},
+{
+"log": "E again: talks again"
+},
+{
+"eval": "[__px.state().say,__px.state().hold]"
+}
+]
+}
