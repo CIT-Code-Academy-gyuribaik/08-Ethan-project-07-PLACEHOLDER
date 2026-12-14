@@ -26,11 +26,11 @@ export function createMirror(sim, o) {
       const rage = o.hp - B.hp, q = (/** @type {number} */ k) => hash(B.n * 13 + k, B.tries * 7 + B.hp); B.n++;
       if (B.phase === 1) {
         if (B.n % 3 === 0) { for (let i = 0; i < (rage > 0 ? 2 : 1); i++) for (const d of [-1, 1]) B.waves.push({ x: c, d, wait: .5 + i * .75 }); sim.sound('growl'); return; }
-        const s = A.x < c ? -1 : 1, me = Math.max(0, Math.min(6, Math.floor(Math.abs(A.x - c) / SLOT))), near = [1, 2, 3, 4, 5, 6].filter((i) => i !== me && Math.abs(i - me) <= (rage > 2 ? 2 : 3)), good = near[Math.floor(q(1) * near.length)], t = 1.5 - rage * .09;
+        const s = A.x < c ? -1 : 1, me = Math.max(0, Math.min(6, Math.floor(Math.abs(A.x - c) / SLOT))), near = [1, 2, 3, 4, 5, 6].filter((i) => i !== me && Math.abs(i - me) <= (rage > 2 ? 2 : 3)), good = near[Math.floor(q(1) * near.length)], t = 1.36 - rage * .08;
         for (let i = 0; i < 7; i++) { const r = q(i + 2), x = (i + .5) * SLOT, both = i !== good && (i === me || r < .5); if (both || (i !== good && r < .72)) B.strikes.push({ x: c + s * x, t, live: LIVE[0] }); if (both || i === good) B.strikes.push({ x: c - s * x, t, live: LIVE[0] }); }
       } else {
         const d = Math.abs(A.vx) > 20 ? Math.sign(A.vx) : A.facing || 1, want = q(1) < .55 ? d * (85 + q(2) * 45) : -d * (50 + q(2) * 40); let x = A.x + want; if (x < x0 + 26 || x > x1 - 26) x = A.x - want;
-        x = Math.round(Math.max(x0 + 26, Math.min(x1 - 26, x))); const t = 1.55; B.strikes.push({ x, t, live: LIVE[1] });
+        x = Math.round(Math.max(x0 + 26, Math.min(x1 - 26, x))); const t = 1.42; B.strikes.push({ x, t, live: LIVE[1] });
         for (let i = 0; i < Math.min(4, rage + 1); i++) { const e = x0 + 30 + q(5 + i) * (half * 2 - 60); if (Math.abs(e - x) > 62) B.strikes.push({ x: Math.round(e), t, live: LIVE[1] }); }
       }
       for (const s of B.strikes) s.full = s.t;
@@ -54,7 +54,7 @@ export function createMirror(sim, o) {
         if (!B.calm && Math.abs(B.mx - s.x) < 20) { B.hurt(); if (!B.strikes.length) return; }
       }
       B.strikes = B.strikes.filter((s) => s.t > -s.live);
-      for (const w of B.waves) { if (w.wait > 0) { if ((w.wait -= dt) <= 0) sim.sound('land_hard'); continue; } w.x += w.d * 195 * dt; if (Math.abs(w.x - A.x) < 8 && A.y > floor - 11) sim.die('shock'); } B.waves = B.waves.filter((w) => Math.abs(w.x - c) < half);
+      for (const w of B.waves) { if (w.wait > 0) { if ((w.wait -= dt) <= 0) sim.sound('land_hard'); continue; } w.x += w.d * 212 * dt; if (Math.abs(w.x - A.x) < 8 && A.y > floor - 11) sim.die('shock'); } B.waves = B.waves.filter((w) => Math.abs(w.x - c) < half);
       if ((B.phase === 1 || (!B.calm && B.trail.length > DELAY)) && Math.abs(B.mx - A.x) < (B.phase === 1 ? 14 : 11) && Math.abs(B.my - A.y) < 20) B.touch();
     },
     /** @param {any} a how it moves now @param {number} _dt */ show(a, _dt) { B.look = { v: a.vx, air: !a.grounded, d: a.facing || 1 }; },

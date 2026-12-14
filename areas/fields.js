@@ -15,8 +15,8 @@ export default {
   ladders: [[2008, 232, 320]], pistons: [], glitches: [], blinks: [],
   rides: [{ path: [[2706, 320], [2806, 272]], w: 40 }, { path: [[2890, 272], [2990, 304]], w: 40 }],
   fires: [[1080, 272], [1988, 218], [2630, 272]], springs: [[1272, 320, 450], [1604, 296, 440], [1814, 320, 450]],
-  thorns: [[470, 494, 320], [1060, 1100, 320], [2500, 2540, 320], [2610, 2650, 320], [3140, 3180, 304], [3230, 3254, 304], [3330, 3370, 304], [3470, 3510, 280], [3690, 3730, 264]],
-  memories: [[640, 254], [1208, 268], [1730, 206], [2868, 222], [4168, 158]], checks: [1250, 2576, 3050],
+  thorns: [[470, 494, 320], [1060, 1100, 320], [2500, 2540, 320], [2610, 2650, 320], [3140, 3180, 304], [3230, 3254, 304], [3330, 3370, 304], [3470, 3510, 280], [3690, 3730, 264], [636, 664, 304], [700, 724, 304], [4300, 4336, 224], [4460, 4490, 224]],
+  checks: [1250, 2576, 3050],
   items: [{ id: 'a', x: 1340, y: 220 }, { id: 'b', x: 1702, y: 220 }, { id: 'c', x: 2056, y: 220 }],
   gears: [[1904, 150, 78, 1, 4, 'beam', .46, 1.6, 'sail'], [4330, 96, 46, 1, 4, 'beam', .46, -2.2, 'sail']],
   light: { key: { azimuth: 140, elevation: 38, color: '#ffc890', intensity: .72 }, fill: { near: .42, far: .52 }, haze: { color: '#a07858', from: .12, to: .42 } },
@@ -24,7 +24,7 @@ export default {
   build(b) {
     this.tones.beam = '#3e2a28';
     b.add('sky', 'sky', b.F(0, 0, 1, 1), '#c49470');
-    b.add('sun', 'far', { box: [.42, .3, .07, .25], kind: 'ellipse' }, '#ffd098', { role: 'light', emis: 44 });
+    b.add('sun', 'far', { box: [.42, .3, .065, .25], kind: 'ellipse' }, '#ffd098', { role: 'light', emis: 44 });
     b.add('ridge', 'far', b.FO([[0, .52], [.1, .42], [.2, .52], [.32, .38], [.44, .53], [.56, .43], [.7, .54], [.82, .4], [.92, .5], [1, .44], [1, 1], [0, 1]]), '#8a6458', { form: 'relief', pattern: { kind: 'streaks', cell: .03 } });
     b.add('hills', 'mid', b.FO([[0, .66], [.1, .6], [.22, .66], [.35, .58], [.5, .65], [.62, .57], [.76, .66], [.9, .58], [1, .63], [1, 1], [0, 1]]), '#6c6c3e', { form: 'relief', pattern: { kind: 'streaks', along: 'v', cell: .02 } });
     const T = { bark: '#4e3a34' };
@@ -66,7 +66,7 @@ export default {
       if (s.q === 2) sim.talk([['MARTA', 'Quest complete, player! Cross the bridge!']]);
       else if (s.n === 3) { sim.talk([['MARTA', 'Three sacks! Quest complete, player!'], ['MARTA', 'Here comes the bridge!']]); sim.after = () => sim.scene([{ cam: 2260, t: 1.8 }, { wait: .4 }, { do: () => s.drop() }, { wait: 1.2 }, { say: [[ME, 'She thinks I am a player.']] }, { cam: 'hero', t: 1.6 }]); }
       else { s.q = 1; sim.talk([['MARTA', 'Quest! Bring me three sacks of grain, and I let the bridge down.'], ['MARTA', 'One is on my barn. Two are on the high shelves. Bounce on the hay!']]); sim.objective = `Grain for the mill: ${s.n} of 3`; }
-    }, goal() { if (s.q !== 2 && (s.q || s.n)) sim.objective = s.n < 3 ? `Grain for the mill: ${s.n} of 3` : 'Bring the grain to Marta at the mill.'; }, drop() { s.q = 2; s.bridge = sim.world.addSolid(2104, 320, 320, 8); sim.sound('land_hard'); sim.cam.addTrauma(.4); sim.objective = ''; } };
+    }, goal() { if (s.q !== 2 && (s.q || s.n)) sim.objective = s.n < 3 ? `Grain for the mill: ${s.n} of 3` : 'Bring the grain to Marta at the mill.'; }, span() { s.bridge ??= sim.world.addSolid(2104, 320, 320, 8); }, drop() { s.q = 2; s.span(); sim.sound('land_hard'); sim.cam.addTrauma(.4); sim.objective = ''; } };
     sim.objective = ''; sim.uses = [{ x: 3444, r: 14, label: 'talk to the scarecrow', on: () => true, act: () => sim.talk([['SCARECROW', '...'], [ME, 'You can just leave, you know.'], ['SCARECROW', '...']]) }];
   },
   /** @param {any} sim @param {any} q */
@@ -74,7 +74,7 @@ export default {
   /** @param {any} b @param {any} _q @param {number} y */
   item(b, q, y) { b.rect(q.x - 6, y - 4, 13, 12, PALE[1]); b.rect(q.x - 4, y - 7, 9, 3, PALE[2]); b.rect(q.x - 5, y - 4, 11, 1, R_DARK[4]); b.rect(q.x - 2, y, 5, 4, OCHRE[3]); },
   /** @param {any} sim @param {number} x */
-  resume(sim, x) { if (x > 2200) { sim.v.n = 3; sim.v.drop(); for (const q of sim.items) q.got = true; } },
+  resume(sim, x) { if (sim.v.q === 2) sim.v.span(); if (x > 2200) { sim.v.n = 3; sim.v.drop(); for (const q of sim.items) q.got = true; } },
   /** @param {any} sim */
   goal(sim) { const s = sim.v; return s.q === 2 ? 4604 : s.n < 3 ? 2056 : MARTA; },
   /** @param {any} h */

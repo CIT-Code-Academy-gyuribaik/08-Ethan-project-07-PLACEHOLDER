@@ -27,17 +27,17 @@ export function createBoss(sim, o) {
       } else {
         if (B.s === 'rest' && B.t <= 0) { B.s = 'speak'; B.n = 0; B.t = 0.35; }
         else if (B.s === 'speak' && B.t <= 0) {
-          if (B.n >= 2 + Math.min(2, rage)) { B.s = 'aim'; B.t = 1.1 - rage * 0.06; B.n = 0; B.dir = A.x > B.x ? 1 : -1; sim.sound('ui_select'); }
-          else { const low = hash(B.n + B.hp * 7, B.tries) < 0.62; B.words.push({ x: B.x + B.dir * 12, y: floor - (low ? 11 : 44), d: A.x > B.x ? 1 : -1, w: ['WELCOME', 'PLAYER', 'READY', 'FIGHT'][(B.n + B.hp) % 4] }); B.n++; B.t = 0.95 - rage * 0.03; sim.sound('blip', { pitch: 0.7 }); }
-        } else if (B.s === 'aim' && B.t <= 0) { B.s = 'dash'; B.n++; B.vx = B.dir * (250 + rage * 22); sim.sound('growl'); }
+          if (B.n >= 3 + Math.min(2, rage)) { B.s = 'aim'; B.t = 0.9 - rage * 0.06; B.n = 0; B.dir = A.x > B.x ? 1 : -1; sim.sound('ui_select'); }
+          else { const low = hash(B.n + B.hp * 7, B.tries) < 0.62; B.words.push({ x: B.x + B.dir * 12, y: floor - (low ? 11 : 44), d: A.x > B.x ? 1 : -1, w: ['WELCOME', 'PLAYER', 'READY', 'FIGHT'][(B.n + B.hp) % 4] }); B.n++; B.t = 0.82 - rage * 0.03; sim.sound('blip', { pitch: 0.7 }); }
+        } else if (B.s === 'aim' && B.t <= 0) { B.s = 'dash'; B.n++; B.vx = B.dir * (275 + rage * 24); sim.sound('growl'); }
         else if (B.s === 'dash') {
-          B.x += B.vx * dt; if (B.x < x0 + 14 || B.x > x1 - 14) { B.x = Math.max(x0 + 14, Math.min(x1 - 14, B.x)); B.vx = 0; sim.cam.addTrauma(0.4); sim.sound('land_hard'); B.dir = -B.dir; if (B.n > Math.min(2, rage)) { B.s = 'tired'; B.t = 2.5 - rage * 0.2; B.n = 0; } else { B.s = 'aim'; B.t = 0.42; } }
-        } else if (tired && B.t <= 0) { B.s = 'rest'; B.t = 0.4; }
+          B.x += B.vx * dt; if (B.x < x0 + 14 || B.x > x1 - 14) { B.x = Math.max(x0 + 14, Math.min(x1 - 14, B.x)); B.vx = 0; sim.cam.addTrauma(0.4); sim.sound('land_hard'); B.dir = -B.dir; if (B.n > Math.min(2, rage)) { B.s = 'tired'; B.t = 2.3 - rage * 0.15; B.n = 0; } else { B.s = 'aim'; B.t = 0.42; } }
+        } else if (tired && B.t <= 0 && !(B.t > -.6 && !A.grounded && Math.abs(A.x - B.x) < 44)) { B.s = 'rest'; B.t = 0.4; }      // it does not wake up under a jump that is already on its way
         if (B.s === 'rest' || B.s === 'speak') B.dir = A.x > B.x ? 1 : -1;
       }
       if (B.s === 'back') { B.vy += 900 * dt; B.y += B.vy * dt; B.x = Math.max(x0 + 26, Math.min(x1 - 26, B.x + B.vx * dt)); if (B.y >= floor && B.vy > 0) { B.y = floor; B.s = 'rest'; B.t = 0.5; } }
       for (const w of B.waves) { w.x += w.d * w.v * dt; w.l -= w.v * dt; if (Math.abs(w.x - A.x) < 8 && feet > floor - 11) sim.die('shock'); } B.waves = B.waves.filter((w) => w.l > 0 && w.x > x0 && w.x < x1);
-      for (const w of B.words) { w.x += w.d * (205 + rage * 10) * dt; if (Math.abs(w.x - A.x) < 15 && Math.abs(w.y - (feet - 9)) < 12) sim.die('words'); } B.words = B.words.filter((w) => w.x > x0 && w.x < x1);
+      for (const w of B.words) { w.x += w.d * (222 + rage * 12) * dt; if (Math.abs(w.x - A.x) < 15 && Math.abs(w.y - (feet - 9)) < 12) sim.die('words'); } B.words = B.words.filter((w) => w.x > x0 && w.x < x1);
       // touching it: on the head while it is worn out, or not at all
       const half = bug ? 25 : 14, tall = bug ? (tired ? 22 : 40) : 26, near = Math.abs(A.x - B.x) < half;
       if (sim.dead > 0 || B.s === 'back') return;
@@ -58,7 +58,7 @@ export function createBoss(sim, o) {
       } else {
         if (B.s === 'rest' || B.s === 'speak' || B.s === 'aim') { const want = Math.abs(dx) < 150 ? (dx > 0 ? -1 : 1) : 0; go = want && A.x + want * 30 > x0 + 10 && A.x + want * 30 < x1 - 10 ? want : 0; if (!go && Math.abs(dx) > 170) go = A.x < x0 + 130 ? 1 : A.x > x1 - 130 ? -1 : 0; }
         const on = B.s === 'dash' && (A.x - B.x) * B.dir > 0; if (on) go = Math.abs(dx) < 170 || !A.grounded ? -B.dir : 0; else if (B.s === 'dash') go = B.dir;
-        jump = A.grounded && (B.words.some((w) => { const d = (A.x - w.x) * w.d; return w.y > floor - 20 && d > 0 && d < 40 + (Math.sign(go) === -w.d ? 26 : 6); }) || (on && Math.abs(dx) < 104)) || A.vy < -20;
+        jump = A.grounded && (B.words.some((w) => { const d = (A.x - w.x) * w.d; return w.y > floor - 20 && d > 0 && d < 40 + (Math.sign(go) === -w.d ? 26 : 6); }) || (on && Math.abs(dx) < (Math.abs(B.vx) + Math.abs(A.vx)) * .3)) || A.vy < -20;
       }
       if (jump && A.grounded && B.held) jump = false; B.held = jump; i.set('right', go > 0); i.set('left', go < 0); i.set('jump', jump); i.update();
     },

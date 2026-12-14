@@ -56,3 +56,32 @@
 - Save points are lamps. A lamp needs a FIRE, which is an item, not money (user). One fire per lamp, each in a risky spot. Only the mirror fight's save is free.
 - The Bug does not save him on purpose (user): it only wants to eat that sweet little cursor. It does not even know who he is. It is not his friend or partner.
 - While the Bug munches the cursor, HE ESCAPES (user): playable run from x 6630 to the EXIT at 8700 in lockdown.js. The devs have no mouse, so they close doors with the keyboard (`shutter` cuts: run under or cut 4 times). Ends with '...burp.', white light, TO BE CONTINUED. What is outside is not decided: the user writes it.
+
+## 2026-12-13: better looks (user: "improve quality of looks")
+- `looks.js` is the finish on every place: clouds, stars, moon craters, faceted hills, pines, harbour, fences, growth and pipes on the ground (baked), plus beams, mist, motes, gulls, moon on the water and near grass (moving). The table LOOK at the top says what each place gets. White paper areas get none of it. It changes no collision and draws no tufts near thorns. Near grass stays below his feet.
+
+## 2026-12-13: more playtime, nothing boring (user)
+- Three new places, each with its own trick and no walking quests. Story order: village, fields, twin, FAIR, TRAIN, sea, road, clockworks, oldtown, unfinished, grid, desk, leak, OPTIONS, lockdown. The ferry stops at the fair; the train goes to the sea. No glitch in fair or train.
+- Options: the picture is really turned with a CSS transform on the canvas (`showPicture` in area.js); pause, map, cutscenes, the panel and leaving turn it back. Keys are swapped only while the arena is locked, or he could be caught on the line.
+- An area may bring its own autopilot part: `bot(sim, input, A)`. Old saves go on as before.
+
+## 2026-12-13: thorns (user: "I cant see the thorns")
+- Thorns are red, glowing, outlined and pale-tipped, the same in every place. The part that hurts did not change.
+
+## 2026-12-13: the mill bridge was only a picture (user found it)
+- After a room or a reload `q` was 2 (bridge drawn) but nothing solid was there: only `drop()` made it. `resume` now lays it (`span()`). Check: `node tools/bridge.mjs "$PWD"`. Rule: what `keep` brings back must also bring back its solids.
+
+## 2026-12-14: "the game is too short", "more flowers", 45 minutes (user)
+- New places: MOUNTAIN and CASTLE (between sea and road), WRONG GAMES (between options and lockdown). No glitch on the mountain or in the castle.
+- Autopilot village to end: 35.3 min with 3 deaths (30.5 before). A person dies, reads and explores, so 45 is an estimate, not a measurement.
+- Flute: flower chains over a chasm, the song puts guards to sleep, and 15 flower ladders in old places (prize: a memory or a fire). A 5th value 1 on a flower = optional, the autopilot leaves it alone. No ladder inside a boss arena or a chase.
+- The dragon ride has three hearts; one hit was too cruel. Icicles fall where he STANDS, the giant never hurts him while it is stunned.
+- The tears (pink and blue bars) are off inside the wrong games: they looked like bullets.
+
+## 2026-12-14: harder, better looks, no memories, more parkour (user)
+- "make the whole game harder": faster bosses, mobs, chases, guards and fair games; more thorns. THE BUG IS UNCHANGED (user rule).
+- "improve the quality of looks": `decor.js`, leafy boughs instead of black scallops, machine walls, arcade cabinets that play, round suns behind the hills.
+- "i don't like those coin thingy and blue memory pieces" -> "Remove them all": story.js is gone, with the counter, the pause list and the toast texts. Flower ladders and six hidden rooms give a FIRE instead. Old saves still load.
+- "more parkour rooms that is not a sub", "use the flute a lot": three places ON THE MAIN ROAD. Roofs (train > sea), Flower valley (mountain > castle), Between the folders (settings > wrong games; every Q swaps the pink and blue blocks).
+- Floors must lie on multiples of 8 px, or he stands beside the drawn floor.
+- Autopilot village to end: 41.3 min, 12 deaths. How hard it is for a person is not tested.

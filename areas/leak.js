@@ -5,15 +5,15 @@ import { ST, hash, INK, MAG, CYAN, PLUM } from '../kit.js'; import { wireSign } 
 const ME = 'YOU', LOCK = 4170;
 /** @type {any} */
 export default {
-  id: 'leak', torn: true, broken: true, specks: true, hearts: true, arrive: 'fall', width: 6500, start: 90, exit: 6420, next: 'lockdown', music: 'night', hedge: 'hills',
+  id: 'leak', torn: true, broken: true, specks: true, hearts: true, arrive: 'fall', width: 6500, start: 90, exit: 6420, next: 'options', music: 'night', hedge: 'hills',
   zones: { mix: { tone: '#544a6a', top: 'moss', pattern: 'courses', cell: [30, 10] }, wood: { tone: '#6a4630', top: 'moss', pattern: 'boards', cell: [40, 8] } },
   tones: { moss: '#8a7a3c', leaf: '#7a4a78', leaf2: '#4a6a78', iron: '#463a3e' },
   ground: [[0, 900, 320, 'mix'], [964, 1500, 320, 'mix'], [1800, 2540, 320, 'mix'], [2600, 2720, 304, 'mix'], [2780, 2910, 288, 'mix'], [2966, 3110, 272, 'mix'], [3170, 3300, 296, 'mix'], [3360, 4300, 320, 'mix'], [4470, 6500, 320, 'mix']],
   ledges: [[1110, 1190, 272, 'wood'], [3560, 3640, 272, 'wood'], [4620, 4700, 272, 'wood'], [5900, 5980, 272, 'wood']], ladders: [], pistons: [],
-  thorns: [[1020, 1050, 320], [2830, 2856, 288], [5840, 5880, 320]], blinks: [[1540, 312, 44], [1622, 300, 44], [1704, 308, 44]], rides: [{ path: [[4304, 320], [4424, 320]], w: 40 }],
-  glitches: [[3440, 3530, 320], [4520, 4610, 320], [6020, 6140, 320]], memories: [[1150, 246], [3040, 222], [4660, 246]], checks: [1830, 3384, 4740],
+  thorns: [[1020, 1050, 320], [2830, 2856, 288], [5840, 5880, 320], [170, 196, 320], [612, 640, 320], [3830, 3866, 320], [5620, 5646, 320], [6380, 6410, 320]], blinks: [[1540, 312, 44], [1622, 300, 44], [1704, 308, 44]], rides: [{ path: [[4304, 320], [4424, 320]], w: 40 }],
+  glitches: [[3440, 3530, 320], [4520, 4610, 320], [6020, 6140, 320]], flowers: [[4960, 254, 90, -370, 1], [4876, 176, 90, -330, 1], [4960, 98, 90, -330, 1], [5330, 254, 90, -370, 1], [5414, 176, 90, -330, 1]], high: [[5440, 132], [4986, 54]], checks: [1830, 3384, 4740],
   gates: [[LOCK, 216, 12, 104]],
-  mobs: [['crawl', 470, 320, 110], ['crawl', 760, 320, 90], ['fly', 1330, 236, 80], ['crawl', 1380, 320, 90], ['fly', 2660, 206, 60], ['spit', 3060, 272, 0], ['crawl', 3720, 320, 80], ['fly', 4580, 220, 80], ['spit', 5990, 320, 0], ['crawl', 6230, 320, 90], ['fly', 6260, 226, 70]],
+  mobs: [['crawl', 470, 320, 110], ['crawl', 760, 320, 90], ['fly', 1330, 236, 80], ['crawl', 1380, 320, 90], ['fly', 2660, 206, 60], ['spit', 3060, 272, 0], ['crawl', 3720, 320, 80], ['fly', 4580, 220, 80], ['spit', 5990, 320, 0], ['crawl', 6230, 320, 90], ['fly', 6260, 226, 70], ['fly', 900, 226, 60], ['crawl', 2640, 304, 40], ['spit', 3880, 320, 0], ['fly', 5680, 220, 60]],
   arenas: [{ x0: 1900, x1: 2440, hint: 'They locked you in. Beat them all!', waves: [[['crawl', 2300, 320, 0], ['crawl', 2380, 320, 0]], [['fly', 2060, 220, 0], ['fly', 2330, 210, 0]], [['spit', 2390, 320, 0], ['crawl', 1960, 320, 0], ['fly', 2180, 200, 0]]] },
     { x0: 4900, x1: 5480, waves: [[['spit', 4950, 320, 0], ['spit', 5430, 320, 0]], [['crawl', 4960, 320, 0], ['crawl', 5040, 320, 0], ['crawl', 5400, 320, 0]], [['fly', 5060, 200, 0], ['fly', 5200, 220, 0], ['fly', 5340, 200, 0], ['crawl', 5420, 320, 0]]] }],
   cuts: ['gold', 'pink', 'white', 'blue'].map((color, i) => ({ kind: 'wire', color, ok: color === 'blue', x: 3950 + i * 46, y: 252, w: 4, h: 62, done: (/** @type {any} */ sim) => { sim.open(0); sim.tell(['DEV 2', 'he READ the sign?!']); } })),
@@ -44,7 +44,7 @@ export default {
     { x: 2560, lines: [['DEV', 'he beat them? he has no hit points. he never HAD hit points.']] },
     { x: 3700, hint: 'Only one wire opens the gate. Read the sign!' },
     { x: 4480, lines: [['DEV 2', 'launch day is tomorrow. look at it. LOOK at it.']] },
-    { x: 5700, lines: [['DEV', 'fine. then we lock him in the machine room.']] },
+    { x: 5700, lines: [['DEV', 'he beat ALL of them? who made these mobs?']] },
   ],
   /** @param {any} sim */ init(sim) { sim.v = { step: 'go' }; sim.objective = ''; sim.uses = []; },
   /** @param {any} sim @param {number} x */ resume(sim, x) { if (x > LOCK) sim.open(0); },

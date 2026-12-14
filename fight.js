@@ -8,7 +8,7 @@ import { font, FONT_UI, FONT_BOLD, scaleFont } from './engine/pixelcore.js';
 import { hash, MAG, CYAN, WHITE, INK, PLUM, GOLD, SEA, STEEL, R_DARK, ASH, OCHRE, SCARF, ST } from './kit.js';
 const TEXT = scaleFont(FONT_UI, 2); void FONT_UI; void FONT_BOLD;
 export const HEARTS = 3;
-const HP = /** @type {Record<string, number>} */ ({ crawl: 2, fly: 1, spit: 3, fix: 13 }), TALL = /** @type {Record<string, number>} */ ({ crawl: 15, fly: 16, spit: 30, fix: 40 }), WIDE = /** @type {Record<string, number>} */ ({ crawl: 10, fly: 11, spit: 8, fix: 17 });
+const HP = /** @type {Record<string, number>} */ ({ crawl: 2, fly: 1, spit: 3, fix: 18 }), TALL = /** @type {Record<string, number>} */ ({ crawl: 15, fly: 16, spit: 30, fix: 40 }), WIDE = /** @type {Record<string, number>} */ ({ crawl: 10, fly: 11, spit: 8, fix: 17 });
 const WIRE = /** @type {Record<string, number>} */ ({ pink: MAG, blue: CYAN, gold: GOLD, white: WHITE });
 const FRAGILE = new Set(['mob', 'shot', 'glitch', 'thorns', 'shock', 'deleted', 'crushed']);      // costs a heart; the rest is the end of him
 /** @param {any} sim @param {any} def @param {{ powers: Set<string> }} RUN */
@@ -81,23 +81,23 @@ export function createFight(sim, def, RUN) {
     think(m, dt, A) {
       const dx = A.x - m.x, dy = A.y - m.y; m.t -= dt; if (m.kx) { m.x += m.kx * dt; m.kx *= .85; if (Math.abs(m.kx) < 8) m.kx = 0; }
       const a = m.arena >= 0 ? def.arenas[m.arena] : null, lo = a ? a.x0 + 14 : m.hx - m.r, hi = a ? a.x1 - 14 : m.hx + m.r;
-      if (m.k === 'crawl') { const on = Math.abs(dx) < 190 && Math.abs(dy) < 60; if (on && m.t <= 0) { m.d = Math.sign(dx) || 1; m.t = .35; } m.x += m.d * (on ? 66 : 26) * dt; if (m.x < lo || m.x > hi) { m.x = Math.max(lo, Math.min(hi, m.x)); m.d = -m.d; m.t = .5; } }
+      if (m.k === 'crawl') { const on = Math.abs(dx) < 190 && Math.abs(dy) < 60; if (on && m.t <= 0) { m.d = Math.sign(dx) || 1; m.t = .35; } m.x += m.d * (on ? 82 : 32) * dt; if (m.x < lo || m.x > hi) { m.x = Math.max(lo, Math.min(hi, m.x)); m.d = -m.d; m.t = .5; } }
       else if (m.k === 'fly') {
-        if (m.s === 'wait') { m.x += (m.hx + Math.sin(sim.t * 1.4 + m.hx) * 26 - m.x) * .06; m.y += (m.hy + Math.sin(sim.t * 2.6 + m.hx) * 8 - m.y) * .06; if (Math.abs(dx) < 170 && m.t <= 0) { m.s = 'aim'; m.t = .55; sim.sound('ui_select', { pitch: .8 }); } }
-        else if (m.s === 'aim') { if (m.t <= 0) { const d = Math.hypot(dx, dy - 10) || 1; m.vx = dx / d * 235; m.vy = (dy - 10) / d * 235; m.s = 'dive'; m.t = Math.min(.95, d / 235 + .2); } }
-        else if (m.s === 'dive') { m.x += m.vx * dt; m.y += m.vy * dt; if (m.y > 318) m.y = 318; if (m.t <= 0) { m.s = 'wait'; m.t = 1.5; } }
+        if (m.s === 'wait') { m.x += (m.hx + Math.sin(sim.t * 1.4 + m.hx) * 26 - m.x) * .06; m.y += (m.hy + Math.sin(sim.t * 2.6 + m.hx) * 8 - m.y) * .06; if (Math.abs(dx) < 170 && m.t <= 0) { m.s = 'aim'; m.t = .44; sim.sound('ui_select', { pitch: .8 }); } }
+        else if (m.s === 'aim') { if (m.t <= 0) { const d = Math.hypot(dx, dy - 10) || 1; m.vx = dx / d * 265; m.vy = (dy - 10) / d * 265; m.s = 'dive'; m.t = Math.min(.95, d / 265 + .2); } }
+        else if (m.s === 'dive') { m.x += m.vx * dt; m.y += m.vy * dt; if (m.y > 318) m.y = 318; if (m.t <= 0) { m.s = 'wait'; m.t = 1.1; } }
         m.x = Math.max(lo - (a ? 0 : 130), Math.min(hi + (a ? 0 : 130), m.x));
-      } else if (m.k === 'spit') { m.d = Math.sign(dx) || 1; if (m.t <= 0 && Math.abs(dx) < 270) { if (m.s === 'wait') { m.s = 'aim'; m.t = .5; } else { m.s = 'wait'; m.t = 1.7; const d = Math.hypot(dx, dy) || 1; F.shots.push({ x: m.x + m.d * 10, y: m.y - 20, vx: dx / d * 150, vy: (dy + 8) / d * 150, t: 2.6 }); sim.sound('blip', { pitch: .6 }); } } }
+      } else if (m.k === 'spit') { m.d = Math.sign(dx) || 1; if (m.t <= 0 && Math.abs(dx) < 270) { if (m.s === 'wait') { m.s = 'aim'; m.t = .5; } else { m.s = 'wait'; m.t = 1.3; const d = Math.hypot(dx, dy) || 1; F.shots.push({ x: m.x + m.d * 10, y: m.y - 20, vx: dx / d * 175, vy: (dy + 8) / d * 175, t: 2.6 }); sim.sound('blip', { pitch: .6 }); } } }
       else F.boss(m, dt, A, dx, lo, hi);
     },
     /** THE FIX: the devs' own repair robot. It leaps, throws plasters, then is out of breath; at half strength it calls help */
     boss(/** @type {any} */ m, /** @type {number} */ dt, /** @type {any} */ A, /** @type {number} */ dx, /** @type {number} */ lo, /** @type {number} */ hi) {
       const rage = m.hp <= HP.fix / 2 ? 1 : 0, floor = m.hy; if (m.s !== 'leap' && m.s !== 'rush') m.d = Math.sign(dx) || 1;
       if (m.s === 'wait' && m.t <= 0) { const q = m.n++ % 4; if (rage && !m.called) { m.called = true; sim.sound('growl'); sim.tell(['DEV', 'more. send MORE.']); F.mobs.push(...[['crawl', lo + 30, floor, 90], ['fly', hi - 60, 220, 90]].map((q) => ({ ...mob(q, m.arena), heart: true })));      // each of them has a heart in it
-        } if (q === 3) { m.s = 'tired'; m.t = 1.9 - rage * .4; sim.sound('error'); } else if (q === 1) { m.s = 'throw'; m.t = .5; m.left = 3 + rage; } else if (q === 2 && rage) { m.s = 'aim'; m.t = .6; } else { m.s = 'leap'; m.vy = -390; m.vx = Math.max(-230, Math.min(230, dx / .84)); sim.sound('jump', { pitch: .5 }); } }
-      else if (m.s === 'leap') { m.vy += 900 * dt; m.y += m.vy * dt; m.x += m.vx * dt; if (m.y >= floor) { m.y = floor; m.s = 'wait'; m.t = .7 - rage * .2; sim.cam.addTrauma(.4); sim.sound('land_hard', { x: m.x, y: floor }); for (const d of [-1, 1]) F.waves.push({ x: m.x + d * 20, y: floor, d, l: 180 }); } }
+        } if (q === 3) { m.s = 'tired'; m.t = 1.6 - rage * .3; sim.sound('error'); } else if (q === 1) { m.s = 'throw'; m.t = .5; m.left = 4 + rage; } else if (q === 2 && rage) { m.s = 'aim'; m.t = .6; } else { m.s = 'leap'; m.vy = -390; m.vx = Math.max(-230, Math.min(230, dx / .84)); sim.sound('jump', { pitch: .5 }); } }
+      else if (m.s === 'leap') { m.vy += 900 * dt; m.y += m.vy * dt; m.x += m.vx * dt; if (m.y >= floor) { m.y = floor; m.s = 'wait'; m.t = .55 - rage * .15; sim.cam.addTrauma(.4); sim.sound('land_hard', { x: m.x, y: floor }); for (const d of [-1, 1]) F.waves.push({ x: m.x + d * 20, y: floor, d, l: 180 }); } }
       else if (m.s === 'throw' && m.t <= 0) { const low = m.left % 2; F.shots.push({ x: m.x + m.d * 18, y: floor - (low ? 9 : 38), vx: m.d * (165 + rage * 25), vy: 0, t: 3 }); sim.sound('blip', { pitch: .7 }); m.t = .55; if (--m.left <= 0) { m.s = 'wait'; m.t = .8; } }
-      else if (m.s === 'aim' && m.t <= 0) { m.s = 'rush'; m.t = 1.6; m.vx = m.d * 270; sim.sound('growl'); }
+      else if (m.s === 'aim' && m.t <= 0) { m.s = 'rush'; m.t = 1.6; m.vx = m.d * 300; sim.sound('growl'); }
       else if (m.s === 'rush') { m.x += m.vx * dt; if (m.x <= lo + 4 || m.x >= hi - 4 || m.t <= 0) { m.s = 'tired'; m.t = 1.5; m.n = 0; sim.cam.addTrauma(.5); sim.sound('land_hard'); } }
       else if (m.s === 'tired' && m.t <= 0) { m.s = 'wait'; m.t = .3; }
       m.x = Math.max(lo + 4, Math.min(hi - 4, m.x));

@@ -3,9 +3,11 @@
 import { GOLD, ST, WHITE } from './kit.js';
 /** one fire for every lamp, somewhere risky on the way to it: over thorns, over a gap, on a vanishing plank, on a high ledge
  * @param {any} d @returns {{ i: number, x: number, y: number }[]} */
-export function firesOf(d) {
+export function firesOf(d) { return [...lampFires(d), ...(d.high ?? []).map((/** @type {number[]} */ [x, y], /** @type {number} */ i) => ({ i: 100 + i, x, y, high: true }))]; }   // `high`: prizes on top of the flower ladders
+/** @param {any} d @returns {{ i: number, x: number, y: number }[]} */
+function lampFires(d) {
   if (d.fires) return d.fires.map((/** @type {number[]} */ [x, y], /** @type {number} */ i) => ({ i, x, y })); if (d.room) return [];
-  const G = [...d.ground].sort((a, b) => a[0] - b[0]), out = /** @type {{ i: number, x: number, y: number }[]} */ ([]), low = (/** @type {number} */ x, /** @type {number} */ y) => [...d.ledges, ...G].some((l) => x > l[0] - 20 && x < l[1] + 20 && l[2] < y + 22 && l[2] + 16 > y - 30), near = (/** @type {number} */ x) => out.some((o) => Math.abs(o.x - x) < 60) || d.memories.some((/** @type {number[]} */ m) => Math.abs(m[0] - x) < 26);
+  const G = [...d.ground].sort((a, b) => a[0] - b[0]), out = /** @type {{ i: number, x: number, y: number }[]} */ ([]), low = (/** @type {number} */ x, /** @type {number} */ y) => [...d.ledges, ...G].some((l) => x > l[0] - 20 && x < l[1] + 20 && l[2] < y + 22 && l[2] + 16 > y - 30), near = (/** @type {number} */ x) => out.some((o) => Math.abs(o.x - x) < 60);
   let from = d.start + 160; d.checks.forEach((/** @type {number} */ c, /** @type {number} */ i) => {
     if (d.free?.includes(c)) return; /** @type {number[][]} */ const spots = [];      // [x, y, how much it asks of him]
     for (const [a, b, y] of d.thorns) if (b - a < 60) spots.push([(a + b) / 2, y - 48, 5]);

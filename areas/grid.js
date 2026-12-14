@@ -13,7 +13,7 @@ export default {
   id: 'grid', flat: true, arrive: 'fall', width: 3280, start: 120, next: 'desk', free: [2810], music: 'void', paper: true, falls: HOLE,
   zones: { paper: { tone: '#b4c0dc', top: 'edge', pattern: 'panels', cell: [16, 16] } }, tones: { edge: '#e8eefc', line: '#9cb0dc' },
   ground: [[0, 16, FLOOR, 'paper']], floors: [[16, 2400, FLOOR], [2640, 3280, FLOOR]],      // the floors are drawn, so a whole one can vanish
-  ledges: [], ladders: [], rides: [], pistons: [], thorns: [], blinks: [], glitches: [], memories: [[680, 262], [1270, 262]], checks: [2810],
+  ledges: [], ladders: [], rides: [], pistons: [], thorns: [], blinks: [], glitches: [], checks: [2810],
   light: { key: { azimuth: 90, elevation: 60, color: '#ffffff', intensity: .9 }, fill: { near: .7, far: .8 }, haze: { color: '#dfe6f6', from: .05, to: .3 } },
   /** @param {any} b */
   build(b) {
@@ -34,7 +34,7 @@ export default {
   /** @param {any} sim */
   init(sim) {
     const s = sim.v = { step: 'look', done: FRAMES.map((f) => f[3]), at: /** @type {number[]} */ ([]), mad: 0, out: 0, dark: 0, white: 0, /** @type {any} */ floor: sim.world.addSolid(16, FLOOR, 2384, 40) }; sim.world.addSolid(2640, FLOOR, 640, 40); sim.objective = ''; sim.uses = [];
-    sim.boss = createMirror(sim, { c: C, half: 280, floor: FLOOR, hp: 5,
+    sim.boss = createMirror(sim, { c: C, half: 280, floor: FLOOR, hp: 6,
       onPhase: () => sim.scene([{ wait: .5 }, { say: [['YOU?', 'Ow. Ow. OW.'], ['YOU?', 'You learned that from me.'], ['YOU.', 'No more mirror.']] }, { do: () => { s.dark = .01; sim.cam.addTrauma(.8); sim.sound('explosion'); sim.music.mode('mirror2'); } }, { wait: .8 }], () => sim.hint('He runs where you ran. Keep moving! Lead him under the pen.')),
       onWin: () => sim.scene([{ wait: .6 }, { say: [['YOU.', 'If I go, who are you?'], [ME, 'Me.']] }, { do: () => { s.white = 2.2; sim.sound('explosion'); sim.cam.addTrauma(1); } }, { wait: 1 }, { do: () => s.wake() }, { wait: 2.4 }, { say: [[ME, '...'], [ME, 'It was only in my head.']] }, { wait: .6 }], () => sim.hint('The paper goes on. Walk to the right.')) });
     s.wake = () => { s.step = 'wake'; s.mad = s.dark = s.out = 0; sim.boss.gone = true; if (!s.floor) s.floor = sim.world.addSolid(16, FLOOR, 2384, 40); sim.look.on = false; sim.place(PIC, FLOOR); sim.music.mode('old'); };

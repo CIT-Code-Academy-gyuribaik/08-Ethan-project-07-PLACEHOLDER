@@ -1,6 +1,7 @@
 // @ts-check
 // THE REST OF THE PAPER. He woke up in the white grid and walks on. The devs' own tools lie around: a pencil that draws ground,
 // a ruler that flings, dots to connect, a paper cutter. With the cutter he cuts his way out, and THAT breaks the world.
+import { drawDoodles } from '../decor.js';
 import { ST, hash, INK, WHITE, ASH, R_DARK, OCHRE, GOLD, STEEL, MAG, CYAN } from '../kit.js';
 import { Q } from '../paper.js'; import { createPens, createDots, NOTE } from '../stuff.js'; import { font } from '../engine/pixelcore.js';
 const ME = 'YOU', TEAR = 4260;
@@ -11,8 +12,8 @@ export default {
   id: 'desk', flat: true, paper: true, width: 4480, start: 70, next: 'leak', music: 'void', free: [],
   zones: { paper: { tone: '#b4c0dc', top: 'edge', pattern: 'panels', cell: [16, 16] } }, tones: { edge: '#e8eefc', line: '#9cb0dc' },
   ground: [[0, 900, 320, 'paper'], [1238, 1640, 320, 'paper'], [1640, 2000, 232, 'paper'], [2000, 3000, 320, 'paper'], [3170, 3420, 320, 'paper'], [3910, 4480, 320, 'paper']],
-  ledges: [], ladders: [], rides: [], pistons: [], blinks: [], glitches: [], thorns: [[1400, 1430, 320], [2560, 2590, 320]], springs: [[1600, 320, 440]],
-  gates: [[2460, 216, 12, 104]], memories: [[820, 262], [1960, 178]], checks: [1900, 3230],
+  ledges: [], ladders: [], rides: [], pistons: [], blinks: [], glitches: [], thorns: [[1400, 1430, 320], [2560, 2590, 320], [240, 266, 320], [470, 506, 320], [600, 626, 320], [1510, 1536, 320], [3310, 3336, 320]], springs: [[1600, 320, 440]],
+  gates: [[2460, 216, 12, 104]], checks: [1900, 3230],
   power: ['cutter', 2700, 320],
   cuts: [{ kind: 'sheet', x: 2800, y: 0, w: 14, h: 320, n: 2 }, { kind: 'rope', x: 2960, y: 262, w: 5, h: 44, n: 1, plank: [2996, 320, 178] }, { kind: 'sheet', x: 4000, y: 0, w: 14, h: 320, n: 2 }, { kind: 'sheet', x: 4080, y: 0, w: 14, h: 320, n: 2 }, { kind: 'tear', x: TEAR, y: 0, w: 22, h: 320, n: 4, done: (/** @type {any} */ sim) => sim.v.rip() }],
   light: { key: { azimuth: 90, elevation: 60, color: '#ffffff', intensity: .9 }, fill: { near: .7, far: .8 }, haze: { color: '#dfe6f6', from: .05, to: .3 } },
@@ -56,7 +57,7 @@ export default {
     b.style(ST.paper); b.rect(X, 0, 640, 360, dark ? INK : WHITE); b.style(ST.line);
     for (let x = Math.floor(X / Q) * Q; x < X + 650; x += Q) b.rect(x, 0, 1, 360, ln); for (let y = 0; y < 360; y += Q) b.rect(X, y, 640, 1, ln);
     // notes the devs left on the paper
-    b.style(ST.pic); const note = (/** @type {number} */ x, /** @type {number} */ y, /** @type {string[]} */ l) => { if (Math.abs(x - X - 320) > 460) return; const w = Math.max(...l.map((t) => font.measure(t, NOTE))) + 22; b.rect(x, y, w, 14 + l.length * 20, GOLD); b.rect(x, y, w, 4, 0xeccc84); l.forEach((t, i) => sim.marks.push([t, x + 11 - X, y + 10 + i * 20, NOTE, INK])); };
+    b.style(ST.pic); if (!dark) drawDoodles(b, this, X); const note = (/** @type {number} */ x, /** @type {number} */ y, /** @type {string[]} */ l) => { if (Math.abs(x - X - 320) > 460) return; const w = Math.max(...l.map((t) => font.measure(t, NOTE))) + 22; b.rect(x, y, w, 14 + l.length * 20, GOLD); b.rect(x, y, w, 4, 0xeccc84); l.forEach((t, i) => sim.marks.push([t, x + 11 - X, y + 10 + i * 20, NOTE, INK])); };
     note(300, 150, ['TO DO: draw more people', 'TO DO: sleep']); note(1290, 130, ['do NOT leave the cutter', 'on the paper again!!']); note(2560, 150, ['who keeps moving', 'my cutter?']); note(3900, 120, ['edge of the paper', 'nothing behind it', '(i hope)']);
     b.style(ST.floor); for (const [a, z, y] of this.ground) { const q = Math.max(a, X), w = Math.min(z, X + 640) - q; if (w <= 0) continue; b.rect(q, y, w, 360 - y, dark ? INK : WHITE); for (let x = Math.ceil(q / Q) * Q; x < q + w; x += Q) b.rect(x, y, 1, 360 - y, ln); for (let k = Math.ceil(y / Q) * Q; k < 360; k += Q) b.rect(q, k, w, 1, ln); b.rect(q, y, w, 3, dark ? MAG : INK); if (a >= X) b.rect(a, y, 3, 360 - y, dark ? MAG : INK); if (z <= X + 640) b.rect(z - 3, y, 3, 360 - y, dark ? MAG : INK); }
     sim.pens.draw(r);

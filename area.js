@@ -7,24 +7,26 @@ import {
   crownMass, createTilemap, createMoverWorld, createPlatformer, createPilot, createVirtualInput, createCamera, createRide, createWind, createLife, createLamp, createCollider, createTriggers,
   font, FONT_UI, FONT_BOLD, scaleFont,
 } from './engine/pixelcore.js';
-import { W, H, S, TAU, CAST_COLORS, CAST_RAMPS, ROSE, OCHRE, ASH, R_DARK, PALE, STEEL, MAG, CYAN, WHITE, INK, PLUM, SEA, GOLD, hash, HERO, HERO_H, PEOPLE, here, ST, gearShape, sailShape, DOG } from './kit.js';
-import { MEMORY } from './story.js'; import { createMusic } from './music.js';
-import { makeBrief } from './areas/builder.js'; import { ROOM_DEFS, ROOMS, POWERS, BACK, LADDER, SPOTS, WAYS, doorsOf } from './world.js'; import { createMoves, carve, REACH } from './moves.js'; import { createDress } from './dress.js';
+import { W, H, S, TAU, CAST_COLORS, CAST_RAMPS, ROSE, OCHRE, ASH, R_DARK, PALE, STEEL, SCARF, MAG, CYAN, WHITE, INK, PLUM, SEA, GOLD, hash, HERO, HERO_H, PEOPLE, here, ST, gearShape, sailShape, DOG } from './kit.js';
+import { createMusic } from './music.js';
+import { makeBrief } from './areas/builder.js'; import { ROOM_DEFS, ROOMS, POWERS, BACK, LADDER, SPOTS, WAYS, doorsOf } from './world.js'; import { createMoves, carve, REACH } from './moves.js'; import { createDress } from './dress.js'; import { paintLooks, createLooks } from './looks.js';
 import pRooms from './plans/rooms.json' with { type: 'json' };
 import village from './areas/village.js'; import road from './areas/road.js'; import clockworks from './areas/clockworks.js'; import unfinished from './areas/unfinished.js';
 import fields from './areas/fields.js'; import twin from './areas/twin.js'; import oldtown from './areas/oldtown.js'; import sea from './areas/sea.js'; import grid from './areas/grid.js';
 import desk from './areas/desk.js'; import leak from './areas/leak.js'; import lockdown from './areas/lockdown.js'; import pDesk from './plans/desk.json' with { type: 'json' }; import pLeak from './plans/leak.json' with { type: 'json' }; import pLock from './plans/lockdown.json' with { type: 'json' };
-import { createFight } from './fight.js'; import { tears } from './stuff.js'; import { firesOf, drawFire } from './fire.js';
+import fair from './areas/fair.js'; import train from './areas/train.js'; import options from './areas/options.js'; import mountain from './areas/mountain.js'; import castle from './areas/castle.js'; import games from './areas/games.js'; import pMountain from './plans/mountain.json' with { type: 'json' }; import pCastle from './plans/castle.json' with { type: 'json' }; import pGames from './plans/games.json' with { type: 'json' }; import pFair from './plans/fair.json' with { type: 'json' }; import pTrain from './plans/train.json' with { type: 'json' }; import pOptions from './plans/options.json' with { type: 'json' };
+import roofs from './areas/roofs.js'; import valley from './areas/valley.js'; import folders from './areas/folders.js'; import pRoofs from './plans/roofs.json' with { type: 'json' }; import pValley from './plans/valley.json' with { type: 'json' }; import pFolders from './plans/folders.json' with { type: 'json' };
+import { createFight } from './fight.js'; import { tears } from './stuff.js'; import { paintDecor, createDecor } from './decor.js'; import { firesOf, drawFire } from './fire.js';
 import pGrid from './plans/grid.json' with { type: 'json' }; import pFields from './plans/fields.json' with { type: 'json' }; import pTwin from './plans/twin.json' with { type: 'json' }; import pOld from './plans/oldtown.json' with { type: 'json' }; import pSea from './plans/sea.json' with { type: 'json' };
 import pVillage from './plans/village.json' with { type: 'json' }; import pRoad from './plans/road.json' with { type: 'json' };
 import pClock from './plans/clockworks.json' with { type: 'json' }; import pUnfinished from './plans/unfinished.json' with { type: 'json' };
 
 /** @type {Record<string, { def: any, plan: any }>} */
-export const AREAS = { village: { def: village, plan: pVillage }, fields: { def: fields, plan: pFields }, twin: { def: twin, plan: pTwin }, oldtown: { def: oldtown, plan: pOld }, sea: { def: sea, plan: pSea }, road: { def: road, plan: pRoad }, clockworks: { def: clockworks, plan: pClock }, unfinished: { def: unfinished, plan: pUnfinished }, grid: { def: grid, plan: pGrid }, desk: { def: desk, plan: pDesk }, leak: { def: leak, plan: pLeak }, lockdown: { def: lockdown, plan: pLock }, ...Object.fromEntries(Object.entries(ROOM_DEFS).map(([id, def]) => [id, { def, plan: /** @type {any} */ (pRooms)[id] }])) };
+export const AREAS = { village: { def: village, plan: pVillage }, fields: { def: fields, plan: pFields }, twin: { def: twin, plan: pTwin }, oldtown: { def: oldtown, plan: pOld }, fair: { def: fair, plan: pFair }, train: { def: train, plan: pTrain }, options: { def: options, plan: pOptions }, mountain: { def: mountain, plan: pMountain }, castle: { def: castle, plan: pCastle }, games: { def: games, plan: pGames }, sea: { def: sea, plan: pSea }, road: { def: road, plan: pRoad }, clockworks: { def: clockworks, plan: pClock }, unfinished: { def: unfinished, plan: pUnfinished }, grid: { def: grid, plan: pGrid }, desk: { def: desk, plan: pDesk }, leak: { def: leak, plan: pLeak }, lockdown: { def: lockdown, plan: pLock }, roofs: { def: roofs, plan: pRoofs }, valley: { def: valley, plan: pValley }, folders: { def: folders, plan: pFolders }, ...Object.fromEntries(Object.entries(ROOM_DEFS).map(([id, def]) => [id, { def, plan: /** @type {any} */ (pRooms)[id] }])) };
 export const stackDepth = blockoutScene(pVillage, { view: [W, H], figures: false }).stack.depth;
 /** what runs now, for the checks */
 export const live = { sim: /** @type {any} */ (null), lights: /** @type {any[]} */ ([]) };
-const TOTAL = Object.values(MEMORY).reduce((n, l) => n + l.length, 0), SAVE = 'npc07.story2', END = Math.ceil(HERO_H / 2);
+const SAVE = 'npc07.story2', END = Math.ceil(HERO_H / 2);
 /** what he carries from area to area */
 export { forget };
 export const RUN = { got: /** @type {Set<string>} */ (new Set()), deaths: 0, started: false, ticks: 0, used: false,
@@ -35,25 +37,36 @@ export const RUN = { got: /** @type {Set<string>} */ (new Set()), deaths: 0, sta
   // the testing panel (panel.js)
   panel: false, test: false, god: false, fly: false, fast: false };
 const forget = () => { RUN.bags = {}; RUN.far = {}; RUN.seen = new Set(); RUN.ways = new Set(); RUN.powers = new Set(); RUN.fire = 0; RUN.fires = new Set(); RUN.lit = new Set(); };
-const STORY = ['village', 'fields', 'twin', 'sea', 'road', 'clockworks', 'oldtown', 'unfinished', 'grid', 'desk', 'leak', 'lockdown'];
+const STORY = ['village', 'fields', 'twin', 'fair', 'train', 'roofs', 'sea', 'mountain', 'valley', 'castle', 'road', 'clockworks', 'oldtown', 'unfinished', 'grid', 'desk', 'leak', 'options', 'folders', 'games', 'lockdown'];
 // full stops and commas keep their own space: tucked under a letter they read as part of it
 for (const f of [FONT_UI, FONT_BOLD]) for (const k of [...f.kern.keys()]) if ('.,'.includes(String.fromCharCode(k & 0xffff))) f.kern.delete(k);
 const music = createMusic(), BIG = scaleFont(FONT_BOLD, 5), MEDIUM = scaleFont(FONT_BOLD, 3), TEXT = scaleFont(FONT_UI, 2), SMALL = FONT_BOLD;
 const WALK = createVirtualInput(['left', 'right', 'up', 'down', 'jump', 'interact', 'confirm', 'dash', 'flute', 'cut']), IDLE = createVirtualInput(['left', 'right', 'up', 'down', 'jump', 'interact', 'confirm', 'dash', 'flute', 'cut']);
 /** @returns {{ area: string, x: number, got: string[], deaths: number, ticks?: number, day?: number } | null} */
-const KEPT = 'npc07.memories', kept = () => { try { const l = JSON.parse(localStorage.getItem(KEPT) ?? '[]'); return Array.isArray(l) ? l.filter((k) => typeof k === 'string' && k.split(':')[0] in MEMORY && +k.split(':')[1] < MEMORY[k.split(':')[0]].length) : []; } catch { return []; } };
 /** the places in walking order, for the pause screen */
-const PLACES = [['village', 'Willowmere'], ['fields', 'The fields'], ['twin', 'Ashbrook'], ['sea', 'The sea'], ['road', 'The old road'], ['clockworks', 'Under the road'], ['oldtown', 'The first village'], ['unfinished', 'The grey place'], ['grid', 'The white grid'], ['desk', 'The paper'], ['leak', 'The torn world'], ['lockdown', 'Machine room']];
+const PLACES = [['village', 'Willowmere'], ['fields', 'The fields'], ['twin', 'Ashbrook'], ['fair', 'The fair'], ['train', 'The night train'], ['roofs', 'The rooftops'], ['sea', 'The sea'], ['mountain', 'The mountain'], ['valley', 'The flower valley'], ['castle', 'The castle'], ['road', 'The old road'], ['clockworks', 'Under the road'], ['oldtown', 'The first village'], ['unfinished', 'The grey place'], ['grid', 'The white grid'], ['desk', 'The paper'], ['leak', 'The torn world'], ['options', 'The settings'], ['folders', 'Between the folders'], ['games', 'The wrong games'], ['lockdown', 'Machine room']];
 function loadSave() { try { const d = JSON.parse(localStorage.getItem(SAVE) ?? 'null'); if (d && !(d.area in AREAS) && Array.isArray(d.seen)) { const k = STORY.filter((q) => d.seen.includes(q)).pop() ?? 'village'; d.area = k; d.x = d.far?.[k] ?? AREAS[k].def.start; delete d.y; d.bag = d.bags?.[k]; }      // he saved in a room that is gone
-    return d && d.area in AREAS && Array.isArray(d.got) && Number.isFinite(d.x) ? d : null; } catch { return null; } }
+    return d && d.area in AREAS && Number.isFinite(d.x) ? d : null; } catch { return null; } }
 const VOICE = /** @type {Record<string, number>} */ ({ YOU: 0x8fe0cc, MIRA: 0xf0a8b0, BRAM: 0xeccc84, TOBB: 0xe4e0e4, TRAVELER: 0xb8c8e0, FILE: CYAN, SYSTEM: MAG, DEV: MAG, 'DEV 2': 0xffa04c, '???': MAG, 'YOU?': MAG, 'YOU.': MAG, NOTE: GOLD, SIGN: GOLD });
-const HAIR_PACK = OCHRE, HAIR_TIE = R_DARK[4], BLINK = 288, BLINK_ON = 194;
+const HAIR_PACK = OCHRE, HAIR_TIE = R_DARK[4], BLINK = 264, BLINK_ON = 176;
+
+const other = (/** @type {any} */ a) => a === 'left' ? 'right' : a === 'right' ? 'left' : a;
+/** the same keys, left and right changed over @param {any} i */ const SWAP = (i) => new Proxy(i, { get: (t, k) => { const v = t[k]; return typeof v !== 'function' ? v : k === 'axisX' ? () => -t.axisX() : (/** @type {any[]} */ ...a) => v.apply(t, a.map(other)); } });
+/** the same keys without a new press: for a second step in one frame @param {any} i */ const HELD = (i) => new Proxy(i, { get: (t, k) => { const v = t[k]; return typeof v !== 'function' ? v : k === 'pressed' || k === 'released' ? () => false : v.bind(t); } });
+let shown = '';
+/** the devs turn the player's own picture: 'flip' | 'zoom' | '' @param {string} how @param {number} x @param {number} y his place in the frame */
+function showPicture(how, x, y) {
+  const c = typeof document === 'undefined' ? null : document.getElementById('view'); if (!c?.style || (how === shown && how !== 'zoom')) return; if (how !== shown) c.style.transition = 'transform .45s ease-in-out';
+  if (how === 'zoom') { const w = innerWidth, h = innerHeight, d = devicePixelRatio || 1, k = Math.max(1, Math.floor(Math.min(w * d / W, h * d / H))) / d; c.style.transformOrigin = '50% 50%'; c.style.transform = `scale(1.9) translate(${((W / 2 - x) * k * .85).toFixed(1)}px, ${((H / 2 - y) * k * .7).toFixed(1)}px)`; }
+  else c.style.transform = how === 'flip' ? 'rotate(180deg) scaleX(-1)' : 'none';
+  if (how === 'zoom' && shown === 'zoom') c.style.transition = 'none'; shown = how;
+}
 
 /** everything about an area that does not change while it is played @param {string} id */
 function prepare(id) {
   const { def, plan } = AREAS[id], slabs = plan.shapes.filter((/** @type {any} */ s) => s.material?.cast === 'slab');
   const B = blockoutScene(plan, { view: [W, H], figures: false });
-  const ART = blockoutScene({ ...plan, shapes: plan.shapes.filter((/** @type {any} */ s) => !slabs.includes(s)) }, { view: [W, H], figures: false,
+  const ART = blockoutScene({ ...plan, shapes: plan.shapes.filter((/** @type {any} */ s) => !slabs.includes(s) && !(s.plane === 'fore' && /^(leaf|l)\d/.test(s.id))) }, { view: [W, H], figures: false,
     // walls and houses lie BEHIND what stands in front of them; glowing things nearer, so nothing hides a lamp
     paint: { shapeOf, formOf, materialOf, paintSurface: (/** @type {any} */ pb, /** @type {any} */ sh, /** @type {any} */ f, /** @type {any} */ m, /** @type {any} */ o) => paintSurface(pb, sh, f, m, Math.abs(o.z - Z.SURFACE) < 0.03 ? { ...o, z: m.emis > 0 ? 0.45 : 0.565 } : o) } });
   const GRID = planGrid(plan, [W, H], { slopes: false });
@@ -67,7 +80,7 @@ function prepare(id) {
     c.splice(at, 1);
   }
   registerPalette(id, buildPalette(spec));
-  const ENV = withUrlEnv(B.stack.apply({ ...B.env, palette: id, areas: [], bloom: def.flat ? { enabled: false } : { halo: 0 }, lights: { dither: 0.02 } }));
+  const ENV = withUrlEnv(B.stack.apply({ ...B.env, palette: id, areas: [], bloom: def.flat ? { enabled: false } : { halo: 0 }, lights: { dither: 0.02 }, ...(def.flat || def.paper ? {} : { rim: { plane: true, gain: 1.7 }, grade: { ...(B.env?.grade ?? {}), saturation: 1.1, contrast: 1.05 } }) }));
   const lights = B.lamps.map((l, i) => ({ name: `lamp${i + 1}`, ...l, color: hexToLinear(l.color), kind: 'point', intensity: 0.5, soft: true }));
   const gears = (def.gears ?? []).map((/** @type {any[]} */ [x, y, r, teeth, spokes, k, z, rpm, sail]) => {
     const sh = sail ? sailShape(r) : gearShape(r, teeth, Math.max(1, spokes), spokes ? Math.max(3, r * 0.14) : r), art = createSprite(sh.w, sh.h, { z });
@@ -93,14 +106,14 @@ function prepare(id) {
     const solid = def.ground.slice().sort((/** @type {any[]} */ a, /** @type {any[]} */ b) => a[0] - b[0]);
     if (!def.room) for (let i = 0; i < solid.length; i++) {
       const a = solid[i][1], z = i + 1 < solid.length ? solid[i + 1][0] : def.width; if (z - a < 8 || a > (def.codeFrom ?? 1e9) + 200) continue;
-      paintSurface(P, shapeFn(a, 290, z - a, 70, (x, y) => (y >= 322 + Math.floor(hash(x >> 3, 4) * 3) * 4 ? 1 : 0)), formFlat(), { ramp: [INK, R_DARK[0]], body: 0, occ: 0, light: { unlit: true } }, { z: 0.5 });
+      if (def.paper || def.id === 'games') paintSurface(P, shapeFn(a, 290, z - a, 70, (x, y) => (y >= 322 + Math.floor(hash(x >> 3, 4) * 3) * 4 ? 1 : 0)), formFlat(), { ramp: [INK, R_DARK[0]], body: 0, occ: 0, light: { unlit: true } }, { z: 0.5 });
       if (def.specks) for (let k = 0; k < (z - a) / 9; k++) { const x = a + 4 + Math.floor(hash(k, a) * Math.max(1, z - a - 18)), y = 334 + Math.floor(hash(a, k) * 6) * 4; paintSurface(P, shapeRect(x, y, 4 + Math.floor(hash(k, 3) * 9), 2), formFlat(), { ramp: def.torn ? [PLUM, MAG, SEA, CYAN] : [STEEL[0], STEEL[1], STEEL[1], STEEL[2]], body: hash(k, 8) > 0.5 ? 0 : 2, emis: 30, occ: 0 }, { z: 0.49 }); }
     }
     // foliage: real leaf masses. Trees near, a hedge line along the hills behind
     const crowns = makeBrief(def).crowns, rampOf = (/** @type {string} */ k) => plan.palette.ramps[plan.shapes.find((/** @type {any} */ q) => q.id === k).material.ramp];
-    crowns.forEach((/** @type {any} */ c, /** @type {number} */ i) => { P.brush({ z: 0.515, occ: 0, emis: 0, mat: null, ztest: true }); crownMass(P, { x: c.x, y: c.y, rx: c.r, ry: c.r * 0.66, ramp: rampOf(i % 3 ? 'tone_leaf' : 'tone_leaf2'), body: 2, clumps: 5, marks: 0.34, gaps: 0.15, seed: seed + i * 13 }); });
+    crowns.forEach((/** @type {any} */ c, /** @type {number} */ i) => { P.brush({ z: 0.515, occ: 0, emis: 0, mat: null, ztest: true }); crownMass(P, { x: c.x, y: c.y, rx: c.r, ry: c.r * 0.66, ramp: rampOf(i % 3 ? 'tone_leaf' : 'tone_leaf2'), body: 2, clumps: 5, marks: 0.2, gaps: 0.1, seed: seed + i * 13 }); });
     if (def.hedge) { const M = ctx.layers[B.layerOf.mid], mw = B.layerBox[B.layerOf.mid][0]; for (let x = 0, i = 0; x < mw + 40; x += 26 + hash(i, 6) * 26, i++) { const big = hash(i, 8); M.brush({ z: 0.6, occ: 0, emis: 0, mat: null, ztest: false }); crownMass(M, { x, y: 226 + hash(i, 4) * 16 - big * 14, rx: 30 + big * 20, ry: 20 + big * 16, ramp: rampOf(def.hedge), body: 2, clumps: 4, marks: 0.2, seed: seed + i }); } }
-    def.art?.(P, { ramp });
+    paintLooks(ctx, { def, B, plan, ramp }); paintDecor(ctx, def); def.art?.(P, { ramp });
     if (def.specks) {                                                  // cut machinery far behind, on its own plane
       const M = ctx.layers[B.layerOf.mid], mw = B.layerBox[B.layerOf.mid][0], rm = plan.palette.ramps[plan.shapes.find((/** @type {any} */ q) => q.id === 'works').material.ramp];
       for (let x = 60, i = 0; x < mw; x += 150 + (i * 67) % 90, i++) { const r = 46 + (i * 37) % 44, g = { ...gearShape(r, 18 + (i % 3) * 6, 5 + i % 3, r * 0.16), x: x - r, y: 150 + (i * 53) % 70 - r }; paintSurface(M, g, formBevel(g, { width: 2 }), { ramp: rm, body: 2 }, {}); }
@@ -112,7 +125,7 @@ function prepare(id) {
 
 /** @param {any} app @param {string} id @param {any} data */
 export function createArea(app, id, data) {
-  const K = prepare(id), { def, B, GRID, MAP, ENV, lights, gears, baked, ramp } = K, seed = app.seed, demo = !!app.param('demo', false), lines = MEMORY[id];
+  const K = prepare(id), { def, B, GRID, MAP, ENV, lights, gears, baked, ramp } = K, seed = app.seed, demo = !!app.param('demo', false);
   const cam = createCamera({ viewW: W, viewH: H, seed });
   /** @type {any} */
   const sim = {
@@ -120,7 +133,6 @@ export function createArea(app, id, data) {
     /** @param {string} s @param {any} [o] */ sound(s, o) { app.audio.play(s, o); },
     /** @param {string} a */ hit(a) { return !demo && app.input.pressed(a); },
     reset() {
-      if (id === 'village' && !RUN.started && !demo) RUN.got = new Set(kept());
       Object.assign(sim, { t: 0, tick: 0, done: false, doneT: 0, named: false, dead: 0, deadX: 0, deadY: 0, safe: 0, moved: RUN.started, wall: -999, chasing: false, live: !!def.broken, broken: !!def.torn || RUN.seen.has('leak'), bound: false, hold: 0, queue: [], say: null, sayT: 0, sayAge: 0, after: null, after2: null,
         told: new Set(), toast: '', toastT: 0, cardS: null, fadeT: 0, fadeCb: null, leaving: false, stuck: 0, hop: 0, calm: 0, quiet: 0, frozen: false, grace: 0, sea: 0, paused: false, slow: false, eT: 0, lastGoal: NaN, objective: '', uses: [], v: {}, box: { t: 0, x: 0, y: 0, cool: 1.6, flash: 0 }, cx: 0, cy: 80, cOn: false, saved: null });
       here.map = MAP; live.sim = sim; live.lights = lights;
@@ -131,7 +143,6 @@ export function createArea(app, id, data) {
       sim.rides = def.rides.map((/** @type {any} */ r) => createRide(sim.world, { h: 6, speed: 46, wait: 0.9, ...r }));
       sim.solids = def.blinks.map(() => null);
       sim.zones = createTriggers({ spawn: { x: x0 - 4, y: foot - 16 } });
-      def.memories.forEach((/** @type {number[]} */ [x, y], /** @type {number} */ i) => { const z = sim.zones.add({ id: `m${i}`, kind: 'pickup', x: x - 5, y: y - 5, w: 10, h: 10, pad: 5 }); if (RUN.got.has(`${id}:${i}`)) z.taken = true; });
       sim.lamp = (/** @type {number} */ i) => { const x = def.checks[i], z = sim.zones.add({ id: `c${i}`, kind: 'checkpoint', x, y: 0, w: 12, h: H, spawnX: x, spawnY: floorAt(x) - 16 }); if (x <= x0 + 4 && sim.t === 0) z.taken = true; };
       def.checks.forEach((/** @type {number} */ x, /** @type {number} */ i) => { if (def.free?.includes(x) || RUN.lit.has(`${id}:${i}`)) sim.lamp(i); });
       sim.fires = firesOf(def).filter((/** @type {any} */ q) => !RUN.fires.has(`${id}:${q.i}`));
@@ -236,17 +247,17 @@ export function createArea(app, id, data) {
       for (let i = -ph; i < 56; i += 6) { const a = Math.max(0, i), h = Math.min(56, i + 4) - a; if (h > 0) { fx.rect(x + 47, y + a, 1, h, col, 1); fx.rect(x, y + 56 - a - h, 1, h, col, 1); } }
     },
     // ---- hazards that keep their own time ---------------------------------------------------------------------------
-    /** @param {number} i */ glitch(i, k = 0) { const [x0, x1, y] = def.glitches[i], T = (x1 - x0) / (def.quick ?? 56), u = ((sim.t + k) / T + i * 0.37) % 2; return { x: x0 + Math.floor((u < 1 ? u : 2 - u) * (x1 - x0) / 2) * 2, y }; },
+    /** @param {number} i */ glitch(i, k = 0) { const [x0, x1, y] = def.glitches[i], T = (x1 - x0) / (def.quick ?? 70), u = ((sim.t + k) / T + i * 0.37) % 2; return { x: x0 + Math.floor((u < 1 ? u : 2 - u) * (x1 - x0) / 2) * 2, y }; },
     /** waits up, slams, rests, winds back up @param {number} i */
     piston(i) {
-      const [, floor, ph] = def.pistons[i], P = 136, k = (sim.tick + Math.round(ph * P)) % P, up = floor - 92;
-      return { tip: Math.min(floor, k < 66 ? up : k < 74 ? up + Math.round((k - 65) / 8 * 92) : k < 96 ? floor : up + 2 * Math.round((P - k) / (P - 96) * 46)), hit: k === 74, safe: k < 66 ? (66 - k) / 60 : 0 };
+      const [, floor, ph] = def.pistons[i], P = 120, k = (sim.tick + Math.round(ph * P)) % P, up = floor - 92;
+      return { tip: Math.min(floor, k < 56 ? up : k < 63 ? up + Math.round((k - 55) / 8 * 92) : k < 84 ? floor : up + 2 * Math.round((P - k) / (P - 84) * 46)), hit: k === 63, safe: k < 56 ? (56 - k) / 60 : 0 };
     },
     // ---- the autopilot ------------------------------------------------------------------------------------------------
     plan() {
       if (!demo) return; const R = sim.rides, at = sim.ctl.anim.x, goal = def.goal(sim); sim.lastGoal = goal;
       const under = (/** @type {number} */ i) => ({ run: (/** @type {any} */ p, /** @type {any} */ h) => { const x = def.pistons[i][0], go = h.anim.x > x - 34 || sim.piston(i).safe > 0.85; p.input.set('right', h.anim.x < x - 40 || go); p.input.set('left', false); return h.anim.x > x + 22; } });
-      const blink = () => ({ run: (/** @type {any} */ p) => { p.input.set('right', false); p.input.set('left', false); return sim.tick % BLINK < 10; } });
+      const blink = () => ({ run: (/** @type {any} */ p) => { p.input.set('right', false); p.input.set('left', false); return sim.tick % BLINK < 5; } });
       const hold = (/** @type {number} */ x) => ({ run: (/** @type {any} */ p, /** @type {any} */ h) => { const on = h.anim.x < x || !h.anim.grounded; p.input.set('right', on); p.input.set('left', false); return !on; } });
       const still = (/** @type {() => boolean} */ go) => ({ run: (/** @type {any} */ p) => { p.input.set('right', false); p.input.set('left', false); return go(); } });
       const ebb = () => still(() => { const u = sim.sea % 600; return u > 575 || u < 60; });
@@ -261,10 +272,11 @@ export function createArea(app, id, data) {
     drive(dt, A) {
       if (sim.boss?.on) { sim.boss.bot(sim.pilot.input, A); sim.fought = true; return; }
       if (sim.fought) { sim.fought = false; for (const k of ['left', 'right', 'jump']) sim.pilot.input.set(k, false); sim.plan(); }
+      if (def.bot?.(sim, sim.pilot.input, A)) { sim.botted = true; return; }
       if (sim.fight.bot(sim.pilot.input, A)) { sim.botted = true; return; } if (sim.botted) { sim.botted = false; sim.plan(); }
       const g = def.goal(sim); if (Math.abs(g - sim.lastGoal) > 3 && (!sim.routed || sim.pilot.done)) sim.plan();
       sim.pilot.update(dt); sim.puz?.bot?.(A);
-      const fl = sim.moves.pull < 0 ? sim.moves.near() : -1; if (fl >= 0 && RUN.powers.has('flute') && A.grounded && def.flowers[fl][0] - A.x < 70) sim.moves.play();
+      const fl = sim.moves.pull < 0 ? sim.moves.near() : -1; if (fl >= 0 && RUN.powers.has('flute') && A.grounded && !def.flowers[fl][4] && def.flowers[fl][0] - A.x < 70) sim.moves.play();
       if (A.grounded && sim.hop <= 0) {
         def.glitches.forEach((/** @type {any} */ _q, /** @type {number} */ i) => { if (!sim.live) return; const q = sim.glitch(i), d = q.x - A.x; if (d > 8 && d < 42 - (sim.glitch(i, .32).x - q.x) && Math.abs(q.y - A.y) < 30) sim.hop = 18; });
         for (const [x0, , y] of def.thorns) { const d = x0 - A.x; if (d > 0 && d < 16 && Math.abs(y - A.y) < 20) sim.hop = 18; }
@@ -284,13 +296,13 @@ export function createArea(app, id, data) {
       if (sim.frozen && !frozen) sim.grace = 0.8; else sim.grace -= dt; sim.frozen = !!frozen; if (!frozen) sim.sea++;      // nothing hurts while he listens, nor right after
       if (sim.dead > 0) {
         sim.dead -= dt;
-        if (sim.dead <= 0) { sim.zones.respawn(ctl.body); ctl.place(ctl.body.x, ctl.body.y); sim.moves.reset(); sim.fight.respawn(); sim.safe = 1.1; sim.box.t = 0; sim.box.cool = 1.6; if (sim.v.boxes) sim.v.boxes = []; if (sim.boss && !sim.boss.won) { sim.boss.reset(); if (sim.music) sim.music.mode(def.music); } if (sim.chasing) sim.wall = Math.min(sim.wall, ctl.body.x - 230); HERO.reset(A.x, A.y, 1); cam.snap(sim.look.on ? sim.look : ctl.body); sim.hop = 0; if (sim.dog && sim.dog.to === undefined) { sim.dog.x = A.x - 22; sim.dog.y = floorAt(Math.max(4, A.x - 22)); sim.trail.length = 0; } sim.plan(); }
+        if (sim.dead <= 0) { sim.zones.respawn(ctl.body); ctl.place(ctl.body.x, ctl.body.y); sim.moves.reset(); if (demo) sim.calm = RUN.deaths * 17 % 60; sim.fight.respawn(); sim.safe = 1.1; sim.box.t = 0; sim.box.cool = 1.6; if (sim.v.boxes) sim.v.boxes = []; if (sim.boss && !sim.boss.won) { sim.boss.reset(); if (sim.music) sim.music.mode(def.music); } if (sim.chasing) sim.wall = Math.min(sim.wall, ctl.body.x - 230); HERO.reset(A.x, A.y, 1); cam.snap(sim.look.on ? sim.look : ctl.body); sim.hop = 0; if (sim.dog && sim.dog.to === undefined) { sim.dog.x = A.x - 22; sim.dog.y = floorAt(Math.max(4, A.x - 22)); sim.trail.length = 0; } sim.plan(); }
       } else if (!sim.done) {
         sim.safe = Math.max(0, sim.safe - dt); world.update(dt); for (const r of sim.rides) r.update(dt);
         def.blinks.forEach((/** @type {number[]} */ [x, y, w], /** @type {number} */ i) => { const on = (sim.live || def.steady) && sim.tick % BLINK < BLINK_ON; if (on && !sim.solids[i]) sim.solids[i] = world.addSolid(x, y, w, 6, { oneWay: true }); else if (!on && sim.solids[i]) { world.removeSolid(sim.solids[i]); sim.solids[i] = null; } });
         const still = frozen || sim.bound || sim.leaving || sim.calm > 0; sim.calm--;
         if (still) { IDLE.update(); WALK.update(); } else if (demo) sim.drive(dt, A);
-        const hand = still ? (sim.cine ? WALK : IDLE) : demo ? sim.pilot.input : input; sim.moves.off = !!def.paper || sim.v.tug === 2 || still; sim.moves.mute = !!def.paper; sim.moves.before(dt, demo ? IDLE : hand);
+        const hand = still ? (sim.cine ? WALK : IDLE) : demo ? sim.pilot.input : sim.v.mod === 'swap' ? SWAP(input) : input; sim.moves.off = !!def.paper || sim.v.tug === 2 || still; sim.moves.mute = !!def.paper; sim.moves.before(dt, demo ? IDLE : hand);
         if (RUN.fly && !still) { const v = input.down('dash') ? 9 : 4.5, x = Math.max(16, Math.min(def.width - 24, ctl.body.x + input.axisX() * v)), y = Math.max(2, Math.min(GRID.pxH - 24, ctl.body.y + input.axisY() * v)); ctl.place(Math.round(x), Math.round(y)); } else ctl.update(dt, hand);
         if (ctl.body.y < 0) { ctl.body.moveY(-ctl.body.y); ctl.vy = Math.max(0, ctl.vy); }
         if (demo) def.checks.forEach((/** @type {number} */ x, /** @type {number} */ i) => { if (Math.abs(A.x - x) < 8 && !def.free?.includes(x) && !RUN.lit.has(`${id}:${i}`)) { RUN.fire++; sim.light(i); } });
@@ -369,11 +381,10 @@ export function createArea(app, id, data) {
     },
     /** @param {string} type @param {any} z */
     touch(type, z) {
-      if (type === 'pickup') { const i = +z.id.slice(1); RUN.got.add(`${id}:${i}`); if (!demo && !RUN.test) try { localStorage.setItem(KEPT, JSON.stringify([...new Set([...kept(), ...RUN.got])])); } catch { /* private mode */ } sim.sound('pickup'); sim.toast = lines[i]; sim.toastT = 4.5; sim.tip = false; }
-      else if (type === 'checkpoint') { sim.sound('ignite'); sim.save(z.spawnX); }
+      if (type === 'checkpoint') { sim.sound('ignite'); sim.save(z.spawnX); }
     },
     /** @param {number} x @param {number} [y] */
-    save(x, y) { sim.saveX = x; sim.saveY = y; RUN.far[id] = Math.max(RUN.far[id] ?? 0, x); sim.pack(); if (demo || RUN.test) return; try { localStorage.setItem(SAVE, JSON.stringify({ area: id, x, y, got: [...RUN.got], deaths: RUN.deaths, ticks: RUN.ticks, day: sim.v.day ?? 2, bag: RUN.bags[id], bags: RUN.bags, far: RUN.far, seen: [...RUN.seen], ways: [...RUN.ways], powers: [...RUN.powers], fire: RUN.fire, fires: [...RUN.fires], lit: [...RUN.lit], rooms: 2 })); } catch { /* private mode */ } },
+    save(x, y) { sim.saveX = x; sim.saveY = y; RUN.far[id] = Math.max(RUN.far[id] ?? 0, x); sim.pack(); if (demo || RUN.test) return; try { localStorage.setItem(SAVE, JSON.stringify({ area: id, x, y, deaths: RUN.deaths, ticks: RUN.ticks, day: sim.v.day ?? 2, bag: RUN.bags[id], bags: RUN.bags, far: RUN.far, seen: [...RUN.seen], ways: [...RUN.ways], powers: [...RUN.powers], fire: RUN.fire, fires: [...RUN.fires], lit: [...RUN.lit], rooms: 2 })); } catch { /* private mode */ } },
   };
   /** the ground at column x @param {number} x */
   function floorAt(x) { for (let ty = 8; ty < GRID.h; ty++) if (GRID.kinds[ty * GRID.w + (x >> 3)] === 1 && GRID.kinds[(ty - 1) * GRID.w + (x >> 3)] !== 1) { const y = ty * 8; if (!def.ledges.some((/** @type {any[]} */ l) => x >= l[0] && x < l[1] && l[2] === y)) return y; } return 320; }
@@ -389,12 +400,13 @@ export function createArea(app, id, data) {
     const [x, y] = spotOf(sim.mapAt); let best = 1e9, to = sim.mapAt; for (const k of RUN.seen) { if (k === sim.mapAt) continue; const [a, b] = spotOf(k), f = (a - x) * d[0] + (b - y) * d[1], side = Math.abs((a - x) * d[1]) + Math.abs((b - y) * d[0]); if (f > 4 && f + side * 2 < best) { best = f + side * 2; to = k; } }
     if (to !== sim.mapAt) { sim.mapAt = to; sim.sound('ui_move'); }
   };
-  const u = {
+  const u = { BIG,
     /** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} edge */
     plate(x, y, w, h, edge) { ui.rect(x, y, w, h, edge, 1); ui.rect(x + 1, y + 1, w - 2, h - 2, 0x1a1014, 1); },
     /** @param {string} s @param {number} x @param {number} y @param {number} [c] @param {any} [f] */
     text(s, x, y, c = T.color, f = TEXT) { font.draw(ui, s, x, y, { font: f, color: c, align: 'center', shadow: INK }); },
   };
+  const looks = createLooks(sim, def), decor = createDecor(sim, def); let half = false, zoomT = 0;
   return {
     camera: cam, sim,
     enter() { app.renderer.setEnvironment(ENV); app.renderer.preloadPalette(id); app.setLayers(baked); },
@@ -403,37 +415,38 @@ export function createArea(app, id, data) {
       if (RUN.panel) { music.update(); return; }
       if (app.input.pressed('music')) music.toggle();
       if (sim.moved && !demo) music.start();
-      if (!sim.moved && sim.saved && app.input.pressed('dash')) { const d = sim.saved; RUN.got = new Set([...d.got, ...kept()]); RUN.deaths = d.deaths | 0; RUN.ticks = d.ticks ?? 0; RUN.started = true; sim.leaving = true; const set = (/** @type {any} */ l) => new Set(Array.isArray(l) ? l : []); RUN.bags = d.bags ?? {}; RUN.far = d.far ?? {}; RUN.ways = set(d.rooms === 2 ? d.ways : []); RUN.powers = set(d.powers); RUN.fire = d.fire | 0; RUN.fires = set(d.fires); RUN.lit = set(d.lit);
+      if (!sim.moved && sim.saved && app.input.pressed('dash')) { const d = sim.saved; RUN.deaths = d.deaths | 0; RUN.ticks = d.ticks ?? 0; RUN.started = true; sim.leaving = true; const set = (/** @type {any} */ l) => new Set(Array.isArray(l) ? l : []); RUN.bags = d.bags ?? {}; RUN.far = d.far ?? {}; RUN.ways = set(d.rooms === 2 ? d.ways : []); RUN.powers = set(d.powers); RUN.fire = d.fire | 0; RUN.fires = set(d.fires); RUN.lit = set(d.lit);
         RUN.seen = Array.isArray(d.seen) ? set(d.seen.filter((/** @type {string} */ k) => k in AREAS)) : new Set(STORY.slice(0, STORY.indexOf(d.area) + 1)); app.switchTo(d.area, { x: d.x, y: d.y, bag: d.bag, day: d.day }); }
       if (sim.moved && !sim.done && def.id !== 'village' && !sim.frozen && !sim.bound && !sim.leaving && app.input.pressed('restart')) { sim.paused = false; sim.safe = 0; sim.die('fall'); }
-      if (sim.done && sim.named && sim.doneT > 15 && app.input.pressed('confirm') && !sim.leaving) { sim.leaving = true; RUN.got = new Set(); RUN.deaths = RUN.ticks = 0; RUN.started = false; forget(); app.switchTo('village'); }
+      if (sim.done && sim.named && sim.doneT > 15 && app.input.pressed('confirm') && !sim.leaving) { sim.leaving = true; RUN.deaths = RUN.ticks = 0; RUN.started = false; forget(); app.switchTo('village'); }
       if (app.input.pressed('pause') && sim.map) { sim.map = false; sim.sound('ui_back'); } else if (app.input.pressed('pause') && sim.moved && !sim.done && !sim.leaving && !demo) { sim.paused = !sim.paused; sim.sound(sim.paused ? 'ui_select' : 'ui_back'); }
       if (app.input.pressed('map') && sim.moved && !sim.done && !sim.leaving && !demo && !sim.paused) { sim.map = !sim.map; sim.mapAt = id; sim.sound(sim.map ? 'ui_select' : 'ui_back'); }
       if (sim.map) sim.lookAround();
-      if (!sim.paused && !sim.map) { sim.step(dt, app.input); if (RUN.fast && !sim.leaving) for (let i = 0; i < 2; i++) sim.step(dt, app.input); } music.update();
+      if (!sim.paused && !sim.map) { sim.step(dt, app.input); if (RUN.fast && !sim.leaving) for (let i = 0; i < 2; i++) sim.step(dt, app.input); if (sim.v.mod === 'fast' && !sim.leaving && !sim.frozen && (half = !half)) sim.step(dt, HELD(app.input)); } music.update();
     },
     time(/** @type {number} */ t) { sim.reset(); for (let i = 0, n = Math.round(t / STEP); i < n; i++) sim.step(STEP, IDLE); },
     render(/** @type {any} */ r) {
+      { const m = sim.v.mod, on = !sim.paused && !sim.map && !sim.cine && !sim.leaving && !RUN.panel && (m === 'flip' || m === 'zoom') ? m : ''; zoomT = on === 'zoom' ? zoomT + 1 : 0; if (on !== 'zoom' || zoomT < 2 || zoomT > 28) showPicture(on, sim.ctl.anim.x - cam.x, sim.ctl.anim.y - 12 - cam.y); }
       const A = sim.ctl.anim, b = r.batch, fx = r.fx, fr = Math.floor(sim.tick / 6);
-      sim.life.draw(b, 0, r.camera); if (sim.broken && !def.paper) tears(sim, b); sim.dress.draw(r, A, RUN); neighbours(sim, r, A, seen); def.draw?.(sim, r, A); sim.fight.draw(r, A); for (const q of sim.fires) if (seen(q.x)) drawFire(b, q.x, q.y, sim.t + q.i, 1); sim.boss?.draw(r, A); sim.puz?.draw(r);
-      // memories: fireflies while the world is whole, code once he has broken it
-      def.memories.forEach((/** @type {number[]} */ [x, y], /** @type {number} */ i) => {
-        if (sim.zones.get(`m${i}`).taken || !seen(x) || sim.hidden(x, y)) return; b.style(ST.glow);
-        if (!sim.broken && !def.paper) { const a = sim.t * 1.6 + i * 2, X = x + Math.round(Math.cos(a) * 4), Y = y + Math.round(Math.sin(a * 1.7) * 3); b.rect(X - 1, Y - 1, 3, 3, GOLD); b.rect(X - 2, Y, 1, 1, PALE[2]); b.rect(X + 2, Y, 1, 1, PALE[2]); r.addLight({ x: X, y: Y, color: [1, .62, .2], intensity: .28, radius: 40, kind: 'point', soft: true }); return; }
-        const Y = y + (Math.floor(sim.t * 2 + i) % 2); for (const s of [-1, 1]) { b.rect(x + s * 5 - (s > 0 ? 1 : 0), Y - 4, 2, 9, CYAN); b.rect(x + s * 3, Y - 4, 2, 1, CYAN); b.rect(x + s * 3, Y + 4, 2, 1, CYAN); } b.rect(x - 1, Y - 1, 3, 3, WHITE);
-        r.addLight({ x, y, color: hexToLinear(CYAN), intensity: .22, radius: 36, kind: 'point', soft: true });
-      });
+      looks.back(b); decor.back(b); sim.life.draw(b, 0, r.camera); if (sim.broken && !def.paper && !sim.v.G) tears(sim, b); sim.dress.draw(r, A, RUN); neighbours(sim, r, A, seen); def.draw?.(sim, r, A); sim.fight.draw(r, A); for (const q of sim.fires) if (seen(q.x)) drawFire(b, q.x, q.y, sim.t + q.i, 1); sim.boss?.draw(r, A); sim.puz?.draw(r);
       def.checks.forEach((/** @type {number} */ x, /** @type {number} */ i) => {
         if (!seen(x) || def.free?.includes(x)) return; const y = floorAt(x), on = RUN.lit.has(`${id}:${i}`);
         if (def.lanterns) { b.style(ST.solid); b.rect(x, y - 34, 2, 34, R_DARK[3]); b.rect(x - 3, y - 2, 8, 2, R_DARK[2]); b.rect(x, y - 34, 9, 2, R_DARK[3]); b.rect(x + 4, y - 31, 7, 9, R_DARK[1]); if (on) { b.style(ST.bulb); b.rect(x + 5, y - 30, 5, 7, GOLD); r.addLight({ x: x + 7, y: y - 26, color: [1, .46, .15], intensity: .6, radius: 110, kind: 'point', soft: true }); } }
         else { b.style(ST.solid); b.rect(x + 2, y - 26, 4, 26, STEEL[0]); b.rect(x - 3, y - 3, 14, 3, STEEL[1]); b.rect(x - 4, y - 30, 16, 5, STEEL[1]); b.rect(x - 4, y - 30, 16, 1, STEEL[3]); if (on) { drawFire(b, x + 4, y - 31, sim.t, 1.4); r.addLight({ x: x + 4, y: y - 38, color: [1, .46, .15], intensity: .55, radius: 110, kind: 'point', soft: true }); } }
       });
-      for (const [x, y] of def.springs ?? []) if (seen(x)) { const q = sim.sprung?.x === x ? Math.max(0, 14 - (sim.tick - sim.sprung.t)) : 0, sq = q > 8 ? 4 : q > 3 ? -2 : 0; b.style(ST.solid);
+      for (const [x, y] of def.ownSprings ? [] : def.springs ?? []) if (seen(x)) { const q = sim.sprung?.x === x ? Math.max(0, 14 - (sim.tick - sim.sprung.t)) : 0, sq = q > 8 ? 4 : q > 3 ? -2 : 0; b.style(ST.solid);
         if (sim.broken) { b.rect(x - 12, y - 9 + sq, 24, 2, CYAN); for (let i = 0; i < 3; i++) b.rect(x - 9 + i * 8, y - 6 + sq, 3, 6 - sq, i % 2 ? STEEL[1] : STEEL[2]); } else { b.rect(x - 13, y - 11 + sq, 26, 11 - sq, OCHRE[1]); b.rect(x - 13, y - 11 + sq, 26, 2, OCHRE[3]); b.rect(x - 7, y - 11 + sq, 2, 11 - sq, HAIR_TIE); b.rect(x + 5, y - 11 + sq, 2, 11 - sq, HAIR_TIE); for (let i = 0; i < 6; i++) b.rect(x - 12 + i * 4, y - 8 + sq + (i * 5) % 6, 3, 1, OCHRE[2]); } }
       for (const q of sim.items) if (!q.got && seen(q.x) && (!q.on || q.on(sim))) { const Y = q.y + Math.floor(sim.t * 2) % 2; b.style(ST.glow); def.item(b, q, Y); r.addLight({ x: q.x, y: Y, color: [1, .7, .3], intensity: .25, radius: 44, kind: 'point', soft: true }); }
       sim.gates.forEach((/** @type {any} */ w, /** @type {number} */ k) => { const g = w && { x: def.gates[k][0], y: def.gates[k][1], w: def.gates[k][2], h: def.gates[k][3] }; if (!g || !seen(g.x)) return; b.style(ST.solid); b.rect(g.x - 3, g.y, g.w + 6, 5, R_DARK[4]); for (let i = 0; i < g.w; i += 6) { b.rect(g.x + i, g.y + 5, 3, g.h - 5, STEEL[1]); b.rect(g.x + i, g.y + 5, 1, g.h - 5, STEEL[2]); } b.rect(g.x - 3, g.y + (g.h >> 1), g.w + 6, 4, R_DARK[4]); });
       if (sim.dog && seen(sim.dog.x)) { const d = sim.dog, p = DOG.pose, run = Math.abs(d.vx) > 0.2; d.s = ((d.s ?? 0) + Math.abs(d.vx) / 15) % 1; p.mode = run ? 'walk' : 'sit'; p.stride = d.s; p.turn = d.dir; p.tail = Math.sin(sim.t * (run ? 9 : 14)) * 0.5; p.blink = sim.t % 3.1 < 0.1 ? 1 : 0; p.look = 0; DOG.build(); DOG.draw(r, Math.round(d.x), Math.round(d.y)); }
-      for (const [a, z, y] of def.thorns) if (seen(a)) { b.style(ST.solid); for (let x = a; x < z; x += 4) { const h = 6 + Math.floor(hash(x, 3) * 8); b.rect(x, y - h, 2, h, R_DARK[3]); b.rect(x - 1, y - Math.floor(h * .6), 5, 1, R_DARK[4]); b.rect(x + 1, y - h - 2, 1, 2, ROSE[2]); } }
+      // thorns: the one red, glowing, pointed thing on the ground, the same in every place, so they are never missed
+      for (const [a, z, y] of def.thorns) if (seen(a)) { b.style(ST.floor); const n = Math.max(2, Math.round((z - a) / 8)), w = (z - a) / n;
+        b.rect(a - 2, y - 3, z - a + 4, 4, INK); b.rect(a - 1, y - 2, z - a + 2, 2, SCARF[0]);
+        for (let i = 0; i < n; i++) { const c = Math.round(a + w * (i + .5)), h = (i % 2 ? 9 : 15) + Math.floor(hash(a + i * 7, 3) * 4), lean = (hash(a + i, 5) < .5 ? -1 : 1) * (2 + Math.floor(hash(a + i, 6) * 3));
+          const at = (/** @type {number} */ j) => c + Math.round(lean * (j / h) ** 2), wide = (/** @type {number} */ j) => Math.max(0, Math.round((1 - j / h) ** 1.3 * 3));
+          for (let j = 0; j <= h; j++) b.rect(at(j) - wide(j) - 1, y - 2 - j, wide(j) * 2 + 3, 2, INK);
+          for (let j = 0; j < h; j++) { const q = wide(j), x = at(j); b.rect(x - q, y - 1 - j, q * 2 + 1, 1, j > h - 3 ? PALE[4] : SCARF[1]); if (q) b.rect(x - q, y - 1 - j, 1, 1, SCARF[3]); } }
+        b.rect(a - 1, y - 2, z - a + 2, 2, SCARF[0]); }
       for (const d of sim.rides) if (seen(d.x)) {
         b.style(ST.solid);
         if (def.raft) { for (let i = 0; i < 4; i++) { b.rect(d.x + i * 10, d.y, 9, 5, PALE[0]); b.rect(d.x + i * 10, d.y, 9, 1, PALE[1]); } b.rect(d.x + 2, d.y + 5, 36, 2, R_DARK[2]); }
@@ -467,7 +480,7 @@ export function createArea(app, id, data) {
       def.fx?.(sim, r, A); if (sim.boss) for (const w of sim.boss.words) { const n = font.measure(w.w, FONT_UI) + 8, X = Math.round(w.x - n / 2), Y = Math.round(w.y - 7); fx.rect(X, Y, n, 13, GOLD, 1); fx.rect(X + 1, Y + 1, n - 2, 11, INK, 1); sim.marks.push([w.w, X + 4 - cam.x, Y + 3]); }
       if (sim.chasing) { const x = Math.round(sim.wall), f = Math.floor(sim.tick / 5); fx.rect(x - 700, 0, 690, H, INK, 1); for (let y = 0; y < H; y += 8) { const w = Math.floor(hash(f, y) * 26); fx.rect(x - 11, y, w, 8, INK, 1); if (hash(y, f) > 0.55) fx.rect(x - 11 + w, y + 2, 5 + Math.floor(hash(y, f + 1) * 14), 3, sim.broken ? (hash(f, y + 3) > 0.5 ? MAG : CYAN) : WHITE, 1); } }
       if (sim.cOn && !sim.done) { const x = Math.round(sim.cx), y = Math.round(sim.cy); fx.poly([x - 2, y - 4, x - 2, y + 38, x + 8, y + 29, x + 15, y + 44, x + 24, y + 40, x + 17, y + 26, x + 30, y + 26], INK, 1, 7); fx.poly([x, y, x, y + 33, x + 8, y + 25, x + 16, y + 41, x + 21, y + 39, x + 14, y + 23, x + 25, y + 23], WHITE, 1, 7); }
-      sim.life.lights(r); sim.life.areas(ENV);
+      looks.front(fx); decor.front(fx, A); sim.life.lights(r); sim.life.areas(ENV);
     },
     drawUi(/** @type {any} */ q) {
       ui = q; const A = sim.ctl.anim; if (sim.bars > 0 && !sim.done) { const h = Math.round(34 * sim.bars * (2 - sim.bars)); ui.rect(0, 0, W, h, INK, 1); ui.rect(0, H - h, W, h, INK, 1); } if (sim.done) { ending(sim, ui, u); return; }
@@ -476,7 +489,6 @@ export function createArea(app, id, data) {
         u.text('a cosy little village', W / 2, 58, 0xf0c8b8); u.plate(W / 2 - 262, 80, 524, 26, 0x8f6446); if (sim.t % 1.2 < .85) u.text('press SPACE to start', W / 2, 86);
         if (sim.saved) { u.plate(W / 2 - 90, 112, 180, 26, GOLD); u.text('C  continue', W / 2, 118, GOLD); }
       } else {
-        const n = RUN.got.size; if (n && !sim.cine) { u.plate(W - 86, 8, 78, 26, sim.broken ? SEA : 0x8f6446); u.text(sim.broken ? `{ } ${n}` : `* ${n}`, W - 47, 14, sim.broken ? CYAN : GOLD); }
         if (sim.objective && !sim.cine) { const bad = sim.objective.startsWith('RETURN'), w = font.measure(sim.objective, TEXT) + 20, j = bad && sim.tick % 40 < 4 ? 2 : 0; u.plate(8 + j, 8, w, 38, bad ? 0xd8402c : 0x8f6446); font.draw(ui, sim.broken ? 'NOW' : 'TO DO', 18 + j, 13, { font: SMALL, color: 0xb89878 }); font.draw(ui, sim.objective, 18 + j, 25, { font: TEXT, color: bad ? 0xff8a58 : 0xf4f0e0 }); }
       }
       if (sim.near && sim.hold <= 0 && !sim.cine) { const s = `E  ${'label2' in sim.near ? (sim.near.label2 ? 'light the lamp' : 'this lamp needs a fire') : sim.near.label}`, w = font.measure(s, TEXT) + 18, x = Math.round(Math.max(4, Math.min(W - w - 4, sim.near.x - cam.x - w / 2))), y = Math.round(sim.near.low ? Math.min(H - 29, A.y - cam.y + 18) : Math.max(4, A.y - cam.y - 76)); u.plate(x, y, w, 25, GOLD); font.draw(ui, s, x + 9, y + 6, { font: TEXT, color: GOLD }); }
@@ -493,13 +505,13 @@ export function createArea(app, id, data) {
       const fl = !sim.cine && !sim.frozen && RUN.powers.has('flute') && !sim.moves.mute && sim.moves.pull < 0 ? sim.moves.near() : -1; if (fl >= 0) { const [x, y] = def.flowers[fl], X = Math.round(x - cam.x), Y = Math.round(y - cam.y) - 52; u.plate(X - 13, Y, 26, 24, GOLD); u.text('Q', X + 1, Y + 6, GOLD); }
       if (sim.map) drawMap(sim, ui, u, id);
       if (sim.paused) {                                                // what he has found, and where something is still missing
-        const here = def.room ? -1 : PLACES.findIndex((p) => p[0] === id), rows = PLACES.map(([k, n], i) => ({ n, i, got: [...RUN.got].filter((g) => g.startsWith(k + ':')).length, all: MEMORY[k].length })).filter((p) => RUN.seen.has(PLACES[p.i][0]) || p.i <= here || p.got), s = Math.floor(RUN.ticks / 60);
+        const here = def.room ? -1 : PLACES.findIndex((p) => p[0] === id), rows = PLACES.map(([, n], i) => ({ n, i })).filter((p) => RUN.seen.has(PLACES[p.i][0]) || p.i <= here), s = Math.floor(RUN.ticks / 60);
         ui.rect(0, 0, W, H, INK, .72); u.plate(34, 22, 572, 316, 0x8f6446); u.text('PAUSED', W / 2, 34, GOLD, MEDIUM);
-        rows.forEach((p, i) => { const y = 90 + (i % 6) * 28, x = i < 6 ? 50 : 336, c = p.got === p.all ? GOLD : p.i === here ? 0xf4f0e0 : 0xb89878; font.draw(ui, p.n, x, y, { font: TEXT, color: c }); font.draw(ui, `${p.got}/${p.all}`, x + 256, y, { font: TEXT, color: c, align: 'right' }); });
-        u.text(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}   -   ${RUN.deaths} deaths`, W / 2, 266, 0xb89878); u.text(id === 'village' ? 'P  go on     M  music' : 'P go on   TAB map   R last save   M music', W / 2, 304, 0xf0d8b8); u.text('memories found', W / 2, 62, 0x9a8478);
+        rows.forEach((p, i) => { const y = 82 + (i % 11) * 16, x = i < 11 ? 50 : 336, c = p.i === here ? GOLD : 0xb89878; font.draw(ui, p.n, x, y, { font: TEXT, color: c }); });
+        u.text(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}   -   ${RUN.deaths} deaths`, W / 2, 266, 0xb89878); u.text(id === 'village' ? 'P  go on     M  music' : 'P go on   TAB map   R last save   M music', W / 2, 304, 0xf0d8b8); u.text('places you have been', W / 2, 62, 0x9a8478);
       }
     },
-    inspect() { const A = sim.ctl.anim; return { area: id, powers: [...RUN.powers], ways: [...RUN.ways], seen: [...RUN.seen], map: sim.map, flower: sim.moves.pull, quest: sim.v.q, x: Math.round(A.x), y: Math.round(A.y), vx: Math.round(A.vx), state: A.state, camX: Math.round(cam.x), hold: sim.hold, cine: !!sim.cine, step: sim.v.step ?? sim.v.boss ?? sim.v.read ?? sim.v.tug, day: sim.v.day, broken: sim.broken, done: sim.done, named: sim.named, paused: sim.paused, frozen: sim.frozen, stuck: sim.stuck, deaths: RUN.deaths, boss: sim.boss?.hp, hp: sim.fight?.hp, mobs: sim.fight?.mobs.length, arena: sim.fight?.arena, fire: RUN.fire, lit: RUN.lit.size, fight: !!sim.boss?.on, got: RUN.got.size, total: TOTAL, wall: Math.round(sim.wall), objective: sim.objective, say: sim.say?.[1] ?? '', inset: END, lamps: B.lamps.length, regions: B.regions.length, life: { ...sim.life.stats } }; },
+    inspect() { const A = sim.ctl.anim; return { area: id, powers: [...RUN.powers], ways: [...RUN.ways], seen: [...RUN.seen], map: sim.map, flower: sim.moves.pull, quest: sim.v.q, x: Math.round(A.x), y: Math.round(A.y), vx: Math.round(A.vx), state: A.state, camX: Math.round(cam.x), hold: sim.hold, cine: !!sim.cine, step: sim.v.step ?? sim.v.boss ?? sim.v.read ?? sim.v.tug, day: sim.v.day, broken: sim.broken, done: sim.done, named: sim.named, paused: sim.paused, frozen: sim.frozen, stuck: sim.stuck, deaths: RUN.deaths, boss: sim.boss?.hp, hp: sim.fight?.hp, mobs: sim.fight?.mobs.length, arena: sim.fight?.arena, fire: RUN.fire, lit: RUN.lit.size, fight: !!sim.boss?.on, wall: Math.round(sim.wall), objective: sim.objective, say: sim.say?.[1] ?? '', inset: END, lamps: B.lamps.length, regions: B.regions.length, life: { ...sim.life.stats } }; },
     boxes() { const A = sim.ctl.anim; return [{ name: 'hero', role: 'hero', state: HERO.states.state, x: A.x - 8, y: A.y - HERO_H - 2, w: 16, h: HERO_H + 2 }]; },
   };
 }
@@ -513,9 +525,9 @@ function drawMap(sim, ui, u, id) {
   STORY.forEach((k, i) => { const n = STORY[i + 1]; if (n && know(k) && true) { line(spotOf(k), spotOf(n), know(n) ? 0x8f6446 : 0x4a3a40); if (!know(n)) dark.add(n); } else if (n && know(k) && know(n)) line(spotOf(k), spotOf(n), 0x8f6446); });
   WAYS.forEach((w, i) => { if (!RUN.ways.has(String(i))) return; const a = w.at ? w.at[0] : w.room[0], b = w.at ? w.room[0] : /** @type {any} */ (w.to)[0]; if (!know(String(a)) && !know(String(b))) return; line(spotOf(String(a)), spotOf(String(b)), know(String(a)) && know(String(b)) ? SEA : 0x3a4450); for (const k of [a, b]) if (!know(String(k))) dark.add(String(k)); });
   for (const k of dark) { const [x, y] = spotOf(k); ui.rect(x - 12, y + D - 10, 24, 20, 0x5a4a58, 1); ui.rect(x - 11, y + D - 9, 22, 18, INK, 1); u.text('?', x, y + D - 6, 0x9a8a98); }
-  for (const k of RUN.seen) { const [x, y] = spotOf(k), me = k === id, at = k === sim.mapAt, room = k in ROOMS, all = MEMORY[k].length, got = [...RUN.got].filter((g) => g.startsWith(k + ':')).length, c = room ? SEA : 0xb07c34; if (at) ui.rect(x - 16, y + D - 14, 32, 28, WHITE, 1); ui.rect(x - 14, y + D - 12, 28, 24, INK, 1); ui.rect(x - 12, y + D - 10, 24, 20, c, 1); if (got === all) { ui.rect(x + 5, y + D - 8, 5, 5, GOLD, 1); } if (me) { ui.rect(x - 4, y + D - 6, 8, 5, GOLD, 1); ui.rect(x - 3, y + D - 1, 6, 7, WHITE, 1); } }
-  const k = sim.mapAt, name = PLACES.find((p) => p[0] === k)?.[1] ?? ROOMS[k]?.name ?? '', got = [...RUN.got].filter((g) => g.startsWith(k + ':')).length;
-  font.draw(ui, name, 20, 10, { font: TEXT, color: GOLD }); font.draw(ui, `memories ${got} of ${MEMORY[k].length}`, W - 20, 10, { font: TEXT, color: 0xf4f0e0, align: 'right' });
+  for (const k of RUN.seen) { const [x, y] = spotOf(k), me = k === id, at = k === sim.mapAt, room = k in ROOMS, c = room ? SEA : 0xb07c34; if (at) ui.rect(x - 16, y + D - 14, 32, 28, WHITE, 1); ui.rect(x - 14, y + D - 12, 28, 24, INK, 1); ui.rect(x - 12, y + D - 10, 24, 20, c, 1); if (me) { ui.rect(x - 4, y + D - 6, 8, 5, GOLD, 1); ui.rect(x - 3, y + D - 1, 6, 7, WHITE, 1); } }
+  const k = sim.mapAt, name = PLACES.find((p) => p[0] === k)?.[1] ?? ROOMS[k]?.name ?? '';
+  font.draw(ui, name, 20, 10, { font: TEXT, color: GOLD });
   const P = ['flute', 'grip', 'dash', 'wings', 'cutter'].filter((q) => RUN.powers.has(q)).map((q) => POWERS[/** @type {keyof typeof POWERS} */ (q)].name).join('   '); if (P) u.text(P, W / 2, 316, 0x8fe0cc); u.text('ARROWS look     TAB go on', W / 2, 341, 0xb89878);
 }
 /** an ocean nobody finished: a wire grid that rises @param {any} sim @param {any} fx */
@@ -546,6 +558,6 @@ function neighbours(sim, r, A, seen) {
 function ending(sim, ui, u) {
   const k = sim.doneT - 10, s = Math.floor(RUN.ticks / 60); ui.rect(0, 0, W, H, INK, Math.min(1, k));
   if (k > 1) u.text('TO BE CONTINUED', W / 2, 108, GOLD, MEDIUM);
-  if (k > 2.4) u.text(`memories ${RUN.got.size} of ${TOTAL}   -   ${RUN.deaths} deaths   -   ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, W / 2, 190);
+  if (k > 2.4) u.text(`${RUN.deaths} deaths   -   ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, W / 2, 190);
   if (k > 4) u.text('SPACE  play again', W / 2, 290, 0x9a8478);
 }

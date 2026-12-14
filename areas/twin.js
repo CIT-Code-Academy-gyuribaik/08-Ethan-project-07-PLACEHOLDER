@@ -5,19 +5,19 @@ import { createBells, drawBird } from '../puzzle.js';
 const ME = 'YOU', SPOT = 720, BRAHM = 1344, JONAS = 2470;
 /** @type {any} */
 export default {
-  keep: ['q', 'greet', 'ticket', 'hammer', 'oil', 'bells'], id: 'twin', width: 2880, start: 60, next: 'sea', music: 'twin', safe: true, lanterns: true, hedge: 'hills',
+  keep: ['q', 'greet', 'ticket', 'hammer', 'oil', 'bells'], id: 'twin', width: 2880, start: 60, next: 'fair', music: 'twin', safe: true, lanterns: true, hedge: 'hills',
   zones: { cobble: { tone: '#4c4c5e', top: 'top', pattern: 'courses', cell: [26, 9] }, wood: { tone: '#4e4450', top: 'top', pattern: 'boards', cell: [40, 8] } },
   tones: { top: '#8898b8', leaf: '#5a6a74', leaf2: '#70708a' },
   ground: [[0, 2560, 320, 'cobble']],
   ledges: [[552, 680, 232, 'wood'], [720, 792, 208, 'wood'], [832, 912, 192, 'wood'], [1096, 1200, 248, 'wood'], [1120, 1240, 176, 'wood'], [1800, 1864, 288, 'wood'], [1904, 1968, 256, 'wood']],
   ladders: [[568, 232, 320], [1112, 248, 320], [1176, 176, 248]], rides: [], pistons: [], glitches: [], blinks: [], thorns: [],
-  memories: [[660, 206], [1580, 296], [1178, 112], [1936, 226]], checks: [1700],
+  flowers: [[1330, 254, 90, -370, 1], [1414, 176, 90, -330, 1], [1330, 98, 90, -330, 1], [2200, 254, 90, -370, 1], [2284, 176, 90, -330, 1]], high: [[2310, 132], [1304, 54]], checks: [1700],
   items: [{ id: 'ticket', x: 884, y: 178, on: (/** @type {any} */ sim) => sim.v.greet > 0 }, { id: 'hammer', x: 1210, y: 162, on: (/** @type {any} */ sim) => sim.v.bells }],
   light: { key: { azimuth: 60, elevation: 42, color: '#c8d4ff', intensity: .62 }, fill: { near: .42, far: .5 }, haze: { color: '#6a78a0', from: .14, to: .46 } },
   /** @param {any} b */
   build(b) {
     b.add('sky', 'sky', b.F(0, 0, 1, 1), '#7484ac');
-    b.add('sun', 'far', { box: [.3, .36, .085, .22], kind: 'ellipse' }, '#e0e4f4', { role: 'light', emis: 40 });
+    b.add('sun', 'far', { box: [.3, .36, .0747, .22], kind: 'ellipse' }, '#e0e4f4', { role: 'light', emis: 40 });
     b.add('ridge', 'far', b.FO([[0, .5], [.08, .4], [.16, .5], [.26, .34], [.36, .5], [.48, .42], [.6, .54], [.72, .38], [.84, .5], [1, .42], [1, 1], [0, 1]]), '#5c6a90', { form: 'relief', pattern: { kind: 'streaks', cell: .03 } });
     b.add('keep', 'far', b.FO([[.6, .54], [.6, .26], [.614, .26], [.614, .17], [.63, .1], [.646, .17], [.646, .32], [.68, .32], [.68, .22], [.692, .15], [.704, .22], [.704, .54]]), '#566288', { pattern: { kind: 'courses', cell: .02 } });
     b.add('hills', 'mid', b.FO([[0, .66], [.09, .58], [.2, .66], [.31, .56], [.42, .64], [.55, .55], [.66, .65], [.8, .57], [.9, .64], [1, .58], [1, 1], [0, 1]]), '#465070', { form: 'relief', pattern: { kind: 'grain', cell: .03 } });
@@ -51,6 +51,7 @@ export default {
   story: [
     { x: 80, lines: [[ME, 'This looks like home.']] },
     { x: 640, lines: [[ME, 'That is my spot.']] },
+    { x: 1262, hint: 'Flowers go up and up! Press Q, then Q again in the air.' },
     { x: 1080, hint: 'A bell puzzle is up there. For real players only!' },
   ],
   /** @param {any} sim */

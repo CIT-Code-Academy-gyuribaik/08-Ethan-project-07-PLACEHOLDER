@@ -10,7 +10,7 @@ for (const [id, def] of Object.entries(ROOM_DEFS)) {                      // the
   try { execFileSync('node', [kit, 'plan', '--brief', `briefs/_${id}.json`, '--out', `briefs/_${id}.plan.json`], { encoding: 'utf8' }); rooms[id] = JSON.parse(fs.readFileSync(`briefs/_${id}.plan.json`, 'utf8')); console.log('room', id); } catch (e) { console.log(id, 'FAILED', e.stdout, e.stderr); process.exitCode = 1; }
 }
 if (Object.keys(rooms).length) fs.writeFileSync('plans/rooms.json', JSON.stringify(rooms));
-for (const id of ['village', 'fields', 'twin', 'road', 'clockworks', 'oldtown', 'sea', 'unfinished', 'grid', 'desk', 'leak', 'lockdown']) {
+for (const id of ['village', 'fields', 'twin', 'fair', 'train', 'roofs', 'mountain', 'valley', 'castle', 'road', 'clockworks', 'oldtown', 'sea', 'unfinished', 'grid', 'desk', 'leak', 'options', 'folders', 'games', 'lockdown']) {
   if (only.length && !only.includes(id)) continue;
   const def = (await import(`../areas/${id}.js`)).default;
   fs.writeFileSync(`briefs/${id}.json`, JSON.stringify({ ...makeBrief(def), crowns: undefined }, null, 1));

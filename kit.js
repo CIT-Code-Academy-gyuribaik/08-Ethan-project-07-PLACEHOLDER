@@ -30,6 +30,7 @@ export const PEOPLE = {
   rosa: person('rosa', { top: ROSE, legs: LEGS, hair: ASH, H: 23, hem: 0.22 }),
   otto: person('otto', { top: HAIR, legs: OCHRE, hair: OCHRE, H: 27, build: 1.2 }),
   lute: person('lute', { top: SCARF, legs: TOP, hair: HAIR, hairLen: 0.1 }),
+  king: person('king', { top: SCARF, legs: SCARF, hair: ASH, H: 28, build: 1.3, hem: 0.2 }),
   guard: person('guard', { top: STEEL, legs: LEGS, hair: STEEL, H: 29, build: 1.25 }),
   lila: person('lila', { top: OCHRE, legs: OCHRE, hair: SCARF, H: 18, hem: 0.14, hairLen: 0.14 }),
   pip: person('pip', { top: TOP, legs: LEGS, hair: OCHRE, H: 17 }),
@@ -56,7 +57,7 @@ export const SHEEP = createQuadruped({ L: 18, coat: ASH.slice(1), dark: LEGS, ou
 export const blank = (name, ramp) => person(name, { top: ramp, legs: ramp, skin: ramp, hair: ramp });
 
 const flat = (/** @type {any} */ o) => makeStyle({ z: 0.45, occ: 0, emis: 0, emisGI: null, outline: null, shade: 'flat', ...o });
-export const ST = { paper: flat({ z: 0.6, emis: 90, emisGI: 0 }), line: flat({ z: 0.58, emis: 90, emisGI: 0 }), floor: flat({ z: 0.385, emis: 80, emisGI: 0 }), him: flat({ z: 0.41, emis: 70, emisGI: 0 }), twin: flat({ z: 0.41, emis: 0, emisGI: 0 }), body: flat({ z: 0.54, emis: 0, emisGI: 0 }), pic: flat({ z: 0.55, emis: 40, emisGI: 0 }), glow: flat({ z: 0.37, emis: 90, emisGI: 0 }), prop: flat({ emis: 50, emisGI: 0 }), solid: flat({ z: 0.43 }), back: flat({ z: 0.5, emis: 24, emisGI: 0 }), bulb: flat({ z: 0.42, emis: 115, emisGI: 0 }) };
+export const ST = { wall: flat({ z: 0.36, emis: 26, emisGI: 0 }), pane: flat({ z: 0.36, emis: 110, emisGI: 0 }), paper: flat({ z: 0.6, emis: 90, emisGI: 0 }), line: flat({ z: 0.58, emis: 90, emisGI: 0 }), floor: flat({ z: 0.385, emis: 80, emisGI: 0 }), him: flat({ z: 0.41, emis: 70, emisGI: 0 }), twin: flat({ z: 0.41, emis: 0, emisGI: 0 }), body: flat({ z: 0.54, emis: 0, emisGI: 0 }), pic: flat({ z: 0.55, emis: 40, emisGI: 0 }), glow: flat({ z: 0.37, emis: 90, emisGI: 0 }), prop: flat({ emis: 50, emisGI: 0 }), solid: flat({ z: 0.43 }), back: flat({ z: 0.5, emis: 24, emisGI: 0 }), bulb: flat({ z: 0.42, emis: 115, emisGI: 0 }) };
 
 /** a toothed wheel as a shape centred on (r, r) @param {number} r @param {number} teeth @param {number} spokes @param {number} rim */
 export function gearShape(r, teeth, spokes, rim, hub = r * 0.2, sw = Math.max(2, r * 0.08)) {

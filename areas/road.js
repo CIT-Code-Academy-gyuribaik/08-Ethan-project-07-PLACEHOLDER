@@ -18,15 +18,15 @@ export default {
   ledges: [[280, 360, 280, 'log'], [840, 920, 272, 'log'], [2136, 2216, 272, 'log'], [3640, 3728, 272, 'log'], [4216, 4304, 280, 'log'], [5280, 5360, 272, 'log']],
   ladders: [], pistons: [], checks: [1200, 2260, 3140, 3980, 4770, 5600],
   rides: [{ path: [[2306, 320], [2390, 320]], w: 40, raft: true }, { path: [[2450, 320], [2534, 320]], w: 40, raft: true }],
-  thorns: [[460, 484, 320], [1290, 1330, 320], [1930, 1970, 256], [2700, 2724, 320]],
+  thorns: [[460, 484, 320], [1290, 1330, 320], [1930, 1970, 256], [2700, 2724, 320], [736, 762, 320], [4040, 4062, 296]],
   blinks: [[3240, 312, 40], [3316, 304, 40], [3392, 296, 40], [3464, 304, 36], [4460, 312, 40], [4536, 300, 40], [4612, 292, 40], [4684, 288, 40]],
   glitches: [[3570, 3628, 320], [3790, 3880, 320], [4122, 4204, 320], [4318, 4400, 320], [4820, 4950, 288], [5374, 5520, 320]],
-  memories: [[320, 254], [652, 262], [880, 246], [1668, 254], [2176, 246], [3356, 262], [3684, 246], [4260, 254], [5320, 246]],
+  flowers: [[2790, 254, 90, -370, 1], [2706, 176, 90, -330, 1], [2790, 98, 90, -330, 1], [2980, 254, 90, -370, 1], [3064, 176, 90, -330, 1]], high: [[3090, 132], [2816, 54]],
   light: { key: { azimuth: 62, elevation: 44, color: '#a8b8f0', intensity: .6 }, fill: { near: .37, far: .46 }, haze: { color: '#3a4470', from: .14, to: .5 } },
   /** @param {any} b */
   build(b) {
     b.add('sky', 'sky', b.F(0, 0, 1, 1), '#3c4470');
-    b.add('moon', 'far', { box: [.12, .1, .03, .15], kind: 'ellipse' }, '#e8e4d0', { role: 'light', emis: 70 });
+    b.add('moon', 'far', { box: [.12, .1, .0314, .15], kind: 'ellipse' }, '#e8e4d0', { role: 'light', emis: 70 });
     b.add('peaks', 'far', b.FO([[0, .56], [.06, .4], [.12, .54], [.2, .34], [.29, .55], [.37, .42], [.46, .56], [.55, .36], [.64, .54], [.74, .4], [.83, .56], [.92, .44], [1, .54], [1, 1], [0, 1]]), '#383e64', { form: 'relief', pattern: { kind: 'streaks', cell: .03 } });
     /** @type {number[][]} */ const pines = [[0, 1], [0, .6]]; for (let i = 0; i < 44; i++) { const x = i / 44, h = .4 + hash(i, 2) * .16; pines.push([x + .002, .66], [x + .0105, h], [x + .02, .66]); } pines.push([1, .6], [1, 1]);
     b.add('pines', 'mid', b.FO(pines), '#2c3450', { form: 'relief', pattern: { kind: 'streaks', along: 'v', cell: .02 }, edge: { kind: 'chip', amp: .01, cell: .02 } });
@@ -45,7 +45,7 @@ export default {
     { who: 'maid', name: 'WATER GIRL', x: 2090, say: [[['WATER GIRL', 'The rafts go across the river, player!']]] },
   ],
   story: [
-    { x: 200, lines: [[ME, 'I did not know the sky could get dark.']] },
+    { x: 200, lines: [[ME, 'I did not know the sky could get THIS dark.']] },
     { x: 1700, lines: [['DEV 2', 'his spot in the village is empty. go and find him.']] },
     { x: 410, hint: 'Jump over the thorns.' },
     { x: 3250, hint: 'Wait until the ground comes back.', when: 'broken' },

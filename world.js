@@ -19,24 +19,24 @@ const YOU = 'YOU';
 export const ROOMS = {
   // one small room behind one door, with one thing in it (the user: "the subfloors are too complicating")
   well: { name: 'Under the well', theme: 'earth', w: 40, h: 23, map: [40, 206],
-    air: [[4, 4, 19, 4], [18, 8, 5, 4], [4, 12, 32, 7]], rock: [[26, 17, 3, 2]], ladders: [[20, 8, 19]], doors: { up: [7, 8] }, power: ['grip', 32, 19], memories: [[8, 16]], lamps: [[12, 5], [12, 14], [32, 14]] },
-  garden: { name: 'The flower garden', theme: 'garden', w: 84, h: 30, map: [116, 60], open: true,
+    air: [[4, 4, 19, 4], [18, 8, 5, 4], [4, 12, 32, 7]], rock: [[26, 17, 3, 2]], ladders: [[20, 8, 19]], doors: { up: [7, 8] }, power: ['grip', 32, 19], lamps: [[12, 5], [12, 14], [32, 14]] },
+  garden: { name: 'The flower garden', theme: 'garden', w: 84, h: 30, map: [90, 60], open: true,
     air: [[0, 0, 84, 28]], rock: [[0, 20, 9, 10], [33, 20, 7, 1], [74, 13, 10, 17], [24, 23, 3, 1]], thorns: [[9, 74, 28]], flowers: [[15, 16, 200, -300], [26, 15, 190, -290], [47, 16, 200, -310], [57, 13, 190, -310], [67, 11, 180, -280]],
-    doors: { fields: [3, 20], twin: [80, 13] }, memories: [[36, 18], [52, 12], [25, 21]], lamps: [], hint: 'Press Q near a giant flower. Press Q again in the air!' },
-  mill: { name: 'Mill cellar', theme: 'brick', w: 40, h: 23, map: [90, 206],
-    air: [[3, 10, 34, 9]], rock: [[16, 17, 3, 2], [19, 15, 6, 4], [25, 17, 3, 2]], doors: { fields: [6, 19] }, memories: [[22, 12]], lamps: [[10, 13], [22, 11], [33, 13]] },
-  tavern: { name: 'Tavern cellar', theme: 'brick', w: 40, h: 23, map: [140, 206],
-    air: [[3, 10, 34, 9]], rock: [[22, 17, 2, 2], [24, 16, 3, 3], [27, 17, 2, 2]], thorns: [[14, 17, 19]], doors: { twin: [6, 19] }, memories: [[32, 16]], lamps: [[10, 13], [20, 13], [33, 13]] },
-  tide: { name: 'The tide cave', theme: 'cave', w: 40, h: 23, map: [190, 206],
-    air: [[3, 8, 34, 11], [12, 19, 14, 2]], blinks: [[13, 18, 40], [17, 17, 40], [21, 18, 40]], thorns: [[12, 26, 21]], doors: { sea1: [6, 19] }, power: ['dash', 32, 19], memories: [[18, 14]], lamps: [[7, 11], [19, 11], [32, 11]] },
-  mine: { name: 'The old mine', theme: 'earth', w: 40, h: 23, map: [240, 206],
-    air: [[3, 10, 34, 9], [16, 19, 7, 2]], thorns: [[16, 23, 21]], tips: [[10, 16, 19, 'dash', 'Jump, then press C or SHIFT in the air to dash across!']], doors: { road1: [6, 19] }, memories: [[31, 16]], lamps: [[9, 13], [19, 13], [32, 13]], hint: 'A fast move could carry you across.' },
-  cold: { name: 'The forgotten cellar', theme: 'cold', w: 40, h: 23, map: [340, 206],
-    air: [[3, 9, 34, 10]], rock: [[14, 17, 3, 2], [22, 17, 3, 2]], thorns: [[17, 22, 19]], doors: { old: [6, 19] }, power: ['wings', 32, 19], memories: [[23, 14]], lamps: [[9, 12], [20, 12], [32, 12]] },
+    doors: { fields: [3, 20], twin: [80, 13] }, fires: [[52, 12]], lamps: [], hint: 'Press Q near a giant flower. Press Q again in the air!' },
+  mill: { name: 'Mill cellar', theme: 'brick', w: 40, h: 23, map: [73, 206],
+    air: [[3, 10, 34, 9]], rock: [[16, 17, 3, 2], [19, 15, 6, 4], [25, 17, 3, 2]], doors: { fields: [6, 19] }, fires: [[22, 12]], lamps: [[10, 13], [22, 11], [33, 13]] },
+  tavern: { name: 'Tavern cellar', theme: 'brick', w: 40, h: 23, map: [106, 206],
+    air: [[3, 10, 34, 9]], rock: [[22, 17, 2, 2], [24, 16, 3, 3], [27, 17, 2, 2]], thorns: [[14, 17, 19]], doors: { twin: [6, 19] }, fires: [[32, 16]], lamps: [[10, 13], [20, 13], [33, 13]] },
+  tide: { name: 'The tide cave', theme: 'cave', w: 40, h: 23, map: [205, 206],
+    air: [[3, 8, 34, 11], [12, 19, 14, 2]], blinks: [[13, 18, 40], [17, 17, 40], [21, 18, 40]], thorns: [[12, 26, 21]], doors: { sea1: [6, 19] }, power: ['dash', 32, 19], lamps: [[7, 11], [19, 11], [32, 11]] },
+  mine: { name: 'The old mine', theme: 'earth', w: 40, h: 23, map: [304, 206],
+    air: [[3, 10, 34, 9], [16, 19, 7, 2]], thorns: [[16, 23, 21]], tips: [[10, 16, 19, 'dash', 'Jump, then press C or SHIFT in the air to dash across!']], doors: { road1: [6, 19] }, fires: [[31, 16]], lamps: [[9, 13], [19, 13], [32, 13]], hint: 'A fast move could carry you across.' },
+  cold: { name: 'The forgotten cellar', theme: 'cold', w: 40, h: 23, map: [370, 206],
+    air: [[3, 9, 34, 10]], rock: [[14, 17, 3, 2], [22, 17, 3, 2]], thorns: [[17, 22, 19]], doors: { old: [6, 19] }, power: ['wings', 32, 19], lamps: [[9, 12], [20, 12], [32, 12]] },
   clouds: { name: 'Above the clouds', theme: 'sky', w: 80, h: 23, map: [40, 84], open: true,
-    air: [[0, 0, 80, 23]], rock: [[2, 15, 9, 2], [15, 14, 4, 1], [23, 12, 4, 1], [31, 14, 4, 1], [39, 11, 4, 1], [43, 7, 5, 1], [49, 13, 3, 1], [56, 11, 3, 1], [63, 13, 4, 1], [70, 11, 8, 2]], blinks: [[45, 12, 32]], doors: { village: [5, 15] }, memories: [[33, 12], [45, 5]], lamps: [],
+    air: [[0, 0, 80, 23]], rock: [[2, 15, 9, 2], [15, 14, 4, 1], [23, 12, 4, 1], [31, 14, 4, 1], [39, 11, 4, 1], [43, 7, 5, 1], [49, 13, 3, 1], [56, 11, 3, 1], [63, 13, 4, 1], [70, 11, 8, 2]], blinks: [[45, 12, 32]], doors: { village: [5, 15] }, fires: [[45, 5]], lamps: [],
     say: [[0, 'The village is so small from here.']] },
-  nest: { name: "The crow's nest", theme: 'loft', w: 40, h: 23, map: [140, 84], air: [[2, 5, 36, 14]], rock: [[12, 17, 3, 2], [15, 15, 8, 4], [23, 17, 3, 2], [30, 13, 4, 1]], thorns: [[9, 12, 19], [26, 29, 19]], doors: { twin: [5, 19] }, memories: [[19, 12], [32, 11]], lamps: [[8, 8], [20, 8], [32, 8]], crow: true },
+  nest: { name: "The crow's nest", theme: 'loft', w: 40, h: 23, map: [106, 84], air: [[2, 5, 36, 14]], rock: [[12, 17, 3, 2], [15, 15, 8, 4], [23, 17, 3, 2], [30, 13, 4, 1]], thorns: [[9, 12, 19], [26, 29, 19]], doors: { twin: [5, 19] }, fires: [[32, 11]], lamps: [[8, 8], [20, 8], [32, 8]], crow: true },
 };
 /** The ways. `at`: a place of the story [area, x, y of the ground, label]; `room`: [room, door]. `skip`: a second way round, open as soon as that place is known. */
 export const WAYS = [
@@ -52,7 +52,7 @@ export const WAYS = [
   { at: ['village', 1230, 200, 'jump to the clouds'], room: ['clouds', 'village'], need: 'wings', sky: true },
 ];
 /** back through the story: walk out of the left side. [area, x] */
-export const BACK = { fields: ['village', 2440], twin: ['fields', 4500], sea: ['twin', 2440], road: ['sea', 5490], oldtown: ['clockworks', 6900], unfinished: ['oldtown', 5500] };
+export const BACK = { fields: ['village', 2440], twin: ['fields', 4500], fair: ['twin', 2440], roofs: ['fair', 2860], sea: ['roofs', 6680], options: ['leak', 6380], mountain: ['sea', 5490], valley: ['mountain', 5880], castle: ['valley', 7000], road: ['castle', 5450], oldtown: ['clockworks', 6900], unfinished: ['oldtown', 5500] };
 /** one way up again */
 export const LADDER = { clockworks: [70, 'climb back up', 'road', 6110] };
 export const POWERS = {
@@ -63,7 +63,7 @@ export const POWERS = {
   cutter: { name: 'THE CUTTER', tip: 'Press X to cut! UP or DOWN cuts that way.' },
 };
 /** the story's places on the map */
-export const SPOTS = { village: [40, 140], fields: [90, 140], twin: [140, 140], sea: [190, 140], road: [240, 140], clockworks: [290, 140], oldtown: [340, 140], unfinished: [390, 140], grid: [440, 140], desk: [490, 140], leak: [540, 140], lockdown: [590, 140] };
+export const SPOTS = { village: [40, 140], fields: [73, 140], twin: [106, 140], fair: [139, 140], train: [172, 140], sea: [205, 140], mountain: [238, 140], castle: [271, 140], road: [304, 140], clockworks: [337, 140], oldtown: [370, 140], unfinished: [403, 140], grid: [436, 140], desk: [469, 140], leak: [502, 140], options: [535, 140], games: [568, 140], lockdown: [601, 140], roofs: [188, 174], valley: [254, 174], folders: [551, 174] };
 
 const px = (/** @type {number} */ t) => t * U, mid = (/** @type {number} */ t) => t * U + 8;
 /** every door of a place, as it lies there @param {string} id */
@@ -90,7 +90,7 @@ function make(id) {
     ladders: (R.ladders ?? []).map((/** @type {number[]} */ [x, a, b]) => [px(x) + 8, px(a), px(b)]), thorns: (R.thorns ?? []).map((/** @type {number[]} */ [a, b, y]) => [px(a) + 2, px(b) - 2, px(y)]),
     blinks: (R.blinks ?? []).map((/** @type {number[]} */ [x, y, n]) => [px(x), px(y), n]), pistons: (R.pistons ?? []).map((/** @type {number[]} */ [x, y, p]) => [mid(x), px(y), p]), glitches: (R.glitches ?? []).map((/** @type {number[]} */ [a, b, y]) => [px(a) + 8, px(b) - 8, px(y)]),
     flowers: (R.flowers ?? []).map((/** @type {number[]} */ [x, y, a, b]) => [mid(x), px(y), a, b]),
-    memories: (R.memories ?? []).map((/** @type {number[]} */ [x, y]) => [mid(x), px(y)]), veils: (R.veil ?? []).map((/** @type {number[]} */ q) => q.map(px)),
+    fires: (R.fires ?? []).map((/** @type {number[]} */ [x, y]) => [mid(x), px(y)]), veils: (R.veil ?? []).map((/** @type {number[]} */ q) => q.map(px)),
     light: { key: { azimuth: 130, elevation: 46, color: T.key, intensity: R.open ? .8 : .4 }, fill: { near: R.open ? .6 : .34, far: R.open ? .7 : .4 }, haze: { color: T.haze, from: .14, to: .5 } },
     /** @param {any} b */
     build(b) {
