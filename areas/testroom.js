@@ -15,7 +15,7 @@ const HAIRY = 0x6a4630;
 const ruleAt = (/** @type {number} */ x) => RULES.findIndex((q) => x > q[0] && x < q[1]), lookAt = (/** @type {number} */ x) => LOOKS.findIndex((q) => x > q[0] && x < q[1]);
 /** @type {any} */
 export default {
-  id: 'testroom', torn: true, clean: true, hearts: true, width: 9000, start: 90, exit: null, next: null, music: 'lab', arrive: 'fall', keep: ['sticker'],
+  id: 'testroom', torn: true, clean: true, hearts: true, width: 9000, start: 90, exit: null, next: 'seven', music: 'lab', arrive: 'fall', keep: ['sticker'],
   zones: { grey: { tone: '#c4c8d8', top: 'edge', pattern: 'panels', cell: [32, 32] } }, tones: { edge: '#e09848', copper: '#8a5a3c', iron: '#463a3e', dark: '#4a5068' },
   ground: [[0, 984, 320, 'grey'], [1040, 1240, 320, 'grey'], [1296, 1480, 320, 'grey'], [1536, 1992, 320, 'grey'], [1992, 2160, 240, 'grey'], [2216, 2344, 240, 'grey'], [2344, 2464, 160, 'grey'], [2824, 3112, 240, 'grey'], [3736, 3920, 240, 'grey'],
     [3920, 4088, 320, 'grey'], [4088, 4152, 288, 'grey'], [4152, 4288, 320, 'grey'], [4288, 4352, 288, 'grey'], [4352, 4496, 320, 'grey'], [4496, 4560, 288, 'grey'], [4560, 5640, 320, 'grey'],
@@ -132,8 +132,8 @@ export default {
     // ---- the boss that is not finished
     if (A.x > B0 + 30 && A.x < B1 && !B.on && !B.won && sim.hold <= 0 && !sim.cine && sim.dead <= 0 && A.grounded) { if (!B.met) { B.met = true; sim.music.hush(); sim.scene([{ walk: B0 + 90 }, { cam: B1 - 200, t: 1.3 }, { say: [['DEV', 'this is the new boss. it is almost done.'], ['DEV 2', 'it has no face.'], ['DEV', 'it has a NOTE with a face.']] }, { wait: .3 }, { say: [['BOSS_NEW', 'Hello. I am... TEXT GOES HERE.']] }, { cam: 'hero', t: .8 }], () => { B.start(); sim.hint('Cut it with X! Jump over the waves!'); }); } else B.start(); }
     if (s.step === 'won' && !B.gone && !sim.frozen) { B.d = -1; B.walks = true; B.x -= 70 * dt; if (B.x < sim.cam.x - 60) B.gone = true; }
-    // ---- the last door. What is behind it: the user's next part
-    if (s.step === 'won' && A.x > DOOR - 6 && A.grounded && !sim.cine) { s.step = 'door'; sim.music.hush(); sim.scene([{ walk: DOOR }, { wait: .9 }, { do: () => { s.step = 'open'; sim.sound('ui_open'); } }, { until: () => s.door >= 1 }, { wait: 1.4 }], () => sim.theEnd()); }
+    // ---- the last door. Behind it: the new quest giver (areas/seven.js)
+    if (s.step === 'won' && A.x > DOOR - 6 && A.grounded && !sim.cine) { s.step = 'door'; sim.music.hush(); sim.scene([{ walk: DOOR }, { wait: .9 }, { do: () => { s.step = 'open'; sim.sound('ui_open'); } }, { until: () => s.door >= 1 }, { wait: 1.4 }], () => sim.leave('seven', { out: 14, hold: 6, in: 30, color: 0xffe6b0 })); }
     if (s.step === 'open') s.door = Math.min(1, s.door + dt * .7);
   },
   /** @param {any} sim @param {any} r @param {any} A */

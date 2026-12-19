@@ -110,3 +110,14 @@
 ## 2026-12-15: phase 2 for three bosses (user: "add phases to some bosses")
 - At half health: a roar (he cannot be hurt), PHASE 2 on the screen, a red name and bar, one new attack. Giant: landings send a shock both ways, and one heart comes back. Dragon (2 left): fire over the whole roof with one gap marked in gold. Champion: one dash becomes a high jump and a slam.
 - THE BUG is untouched (user rule). YOU? and BOSS_NEW already had phases.
+
+## 2026-12-19: NPC_07 v31, the new quest giver (the user's story)
+- User's story: NPC_07 is not a placeholder but a new NPC who is going to become the main character: he becomes the quest giver. He gains the hero's trust by talking badly about the devs (they abuse him), asks to come along and follows him, then tries to delete him to be the new NPC. Boss fight, the hero wins, TO BE CONTINUED. It all happens further inside the test room (user).
+- The hero's own file already said "status: PLACEHOLDER. swap for a real character later": v31 is that real character, so he carries the same name.
+- The test room door now leads to `areas/seven.js`; the end card moved there.
+- NPC_07 is useful, not only company: E at a button sends him to stand on it (two-button door; button + lever room), and in the tester part he is the cover: when the camera looks, stand still right behind him. A catch costs a heart.
+- Small hints before the betrayal: "Shortcut." (he turns up when left behind), "Careful! I still need you.", the smile he threw away himself, RULE 1 on the wall, "Oops. Too early."
+- Boss (`boss4.js`): 10 hits, 3 hearts. Delete box on where he stands, falling "!" marks with floor warnings, CTRL+V crates to jump, LOADING when he can be hit without risk; after every hit the cursor drags him across. PHASE 2 at half: two boxes, more marks, faster crates. A death gives him back one hit only.
+- Ledges in the backstage are 32 px apart: he jumps 43 px and cannot jump up through a ledge.
+- Autopilot: about 6 minutes for this part, 2 deaths (both in the boss). All three save points continue to the end.
+- Bug pass (user: "a lot of bugs"): boss arena is now 600 px (fits the screen) and the camera locks on it; the cursor drags him in even before the fight; touching NPC_07 never hurts; crates come out of the far wall; slower boxes, fewer marks. Testers really stop and look now; the safe spot behind him is wider; a door closes the test area until it is over. A lamp and OLD SMILE were over pits. Random keys in every place, every save point and every door: clean (options 2350/3030/3990 are the old autopilot-only failures).

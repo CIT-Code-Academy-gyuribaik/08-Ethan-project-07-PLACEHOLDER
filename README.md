@@ -21,7 +21,7 @@ Made for about 45 minutes of play (the autopilot, which makes almost no mistakes
 
 ## Files
 
-- `areas/` the places, in order: village, fields, twin, fair, train, roofs, sea, mountain, valley, castle, road, clockworks, oldtown, unfinished, grid, desk, leak, options, folders, games, lockdown, testroom. Level layout, people, lines and cutscenes are here
+- `areas/` the places, in order: village, fields, twin, fair, train, roofs, sea, mountain, valley, castle, road, clockworks, oldtown, unfinished, grid, desk, leak, options, folders, games, lockdown, testroom, seven. Level layout, people, lines and cutscenes are here
 - `area.js` what every area shares: movement, dialogue, hazards, saving, drawing, the ending
 - `boss.js` the Champion and the Bug · `mirror.js` the last fight · `paper.js` the graph-paper drawings of him · `puzzle.js` the four puzzles
 - `kit.js` the characters and colours
@@ -42,6 +42,7 @@ Testing: `?demo=1` plays by itself, `?at=clockworks` starts in an area, `&from=4
 - `fight.js` the cutter (X), hearts, mobs, arenas, things to cut · `stuff.js` pencils, dots, wire signs, torn sky · `fire.js` fires and where they burn (`node tools/fires.mjs` checks them)
 - `parkour.js` falling tiles, floating flowers, hanging thorns, pink and blue blocks, and an autopilot that plays them: used by `areas/roofs.js`, `areas/valley.js`, `areas/folders.js`
 - `areas/testroom.js` (behind the EXIT: changing rules, testers, the cut characters), `boss3.js` (BOSS_NEW, patched while he fights it), `robot.js` (how the two robots look)
+- `areas/seven.js` (behind the test room door: NPC_07 v31, the new quest giver; he follows you, stands on buttons, hides you from the testers, then betrays you at the publish machine), `boss4.js` (the NPC_07 fight: delete boxes, quest marks, pasted crates, phase 2)
 - `decor.js` baked furniture (machines, armour, chains, arcade cabinets) and small moving things (leaves, sparks, steam, dust)
 - `looks.js` skies, hills, grass, light beams and mist for every place
 - `areas/mountain.js` (ice, flower chasm, wind, avalanche, the Snow Giant), `areas/castle.js` (sleepy guards, burning towers, the Dragon, the ride), `areas/games.js` (four wrong games). The giant and the dragon are in `boss2.js` (their looks: `giant.js`, `dragon.js`; the Bug's: `bug.js`; things, fire and effects: `props.js`; every small creature: `critters.js`)
