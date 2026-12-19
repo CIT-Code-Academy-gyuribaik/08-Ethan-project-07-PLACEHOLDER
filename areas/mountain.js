@@ -42,7 +42,7 @@ export default {
   /** @param {any} sim */
   init(sim) {
     sim.v = { wind: 0, push: 0, av: NaN, last: 0, g: 0 }; sim.objective = ''; sim.uses = [];
-    sim.boss = createGiant(sim, { x0: A0, x1: A1, floor: 320, roof: 96, hp: 5, onWin: () => { sim.talk([['THE SNOW GIANT', '...ow.'], [ME, 'Sorry. Are you okay?'], ['THE SNOW GIANT', 'NOBODY... EVER ASKED.'], ['THE SNOW GIANT', 'GO. CASTLE THAT WAY.']]); sim.after = () => { sim.music.mode('peak'); sim.save(A1 + 20); }; } });
+    sim.boss = createGiant(sim, { x0: A0, x1: A1, floor: 320, roof: 96, hp: 4, onWin: () => { sim.talk([['THE SNOW GIANT', '...ow.'], [ME, 'Sorry. Are you okay?'], ['THE SNOW GIANT', 'NOBODY... EVER ASKED.'], ['THE SNOW GIANT', 'GO. CASTLE THAT WAY.']]); sim.after = () => { sim.music.mode('peak'); sim.save(A1 + 20); }; } });
   },
   /** @param {any} sim @param {number} x */ resume(sim, x) { if (x > A1) { sim.boss.won = sim.boss.met = true; sim.boss.x = A1 - 60; } },
   goal: () => 5990,

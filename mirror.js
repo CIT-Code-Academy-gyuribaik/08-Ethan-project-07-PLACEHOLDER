@@ -2,6 +2,7 @@
 // The last fight: the picture of him. It cannot be hit, because what hurts one of them hurts both.
 //   phase 1  MIRROR  it stands where his reflection would be. A pen stabs the floor: stand where only IT gets hit
 //   phase 2  ECHO    it runs his own path one second behind him. Keep moving, and lead it under the pen
+import { prop } from './props.js';
 import { hash, MAG, CYAN, WHITE, INK, PLUM, R_DARK, ST, GOLD } from './kit.js';
 import { drawHim } from './paper.js';
 const DELAY = 54, LIVE = [.3, .5], SLOT = 40;
@@ -87,7 +88,7 @@ export function createMirror(sim, o) {
       b.style(dark ? ST.him : ST.twin); drawHim(b, pose, B.mx, B.my, 1, { face: 2, dark, flash: hit && f % 2 > 0, flip: L.d < 0, mad: hit ? 1 : hash(f >> 1, 9) < .2 ? .7 : 0, f });
       r.addLight({ x: B.mx, y: B.my - 16, color: [1, .05, .4], intensity: dark ? .5 : .08, radius: 70, kind: 'point', soft: true });
       if (B.phase === 1 && B.on) { b.style(ST.back); for (let y = 40; y < floor; y += 12) b.rect(c - 1, y + (f % 12), 2, 6, hash(y, f) > .9 ? MAG : CYAN); }
-      for (const w of B.waves) { b.style(ST.glow); if (w.wait > 0) { b.rect(c - 14, floor - 3, 28, 3, f % 2 ? MAG : INK); continue; } for (let i = 0; i < 4; i++) { const h = 12 - i * 3; b.rect(Math.round(w.x - w.d * i * 4) - 2, floor - h, 4, h, (i + f) % 2 ? MAG : INK); } }
+      for (const w of B.waves) { b.style(ST.glow); if (w.wait > 0) { b.rect(c - 14, floor - 3, 28, 3, f % 2 ? MAG : INK); continue; }  prop(b, 'shock', w.x, floor, w.d, f % 2, 1); }
     },
     /** the pen @param {any} r */
     ink(r) {

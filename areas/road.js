@@ -1,16 +1,17 @@
 // @ts-check
 // THE OLD ROAD. A night forest nobody wrote a line about. Somebody notices he is gone and pulls him back;
 // he resists and says NO. (No glitches yet: those come when he cuts his way out of the white grid.)
+import { critter } from '../critters.js';
 import { createBoss } from '../boss.js';
 import { font, FONT_BOLD, FONT_UI, scaleFont } from '../engine/pixelcore.js';
-import { ST, GOLD, hash, INK, WHITE, R_DARK } from '../kit.js';
+import { VIOLET, ST, GOLD, hash, INK, WHITE, R_DARK } from '../kit.js';
 const ME = 'YOU', BREAK = 2900, HOLE = 6176;
 // the fight for his own legs: three strings, each snaps when he has run far enough against it; his own line flies at him
 const MARKS = [2965, 3035, 3095], PULL = [54, 70, 84], FORCED = ['Welcome to', 'Willowmere, traveler!', 'Looks like r'], WORDS = ['WELCOME', 'TO', 'WILLOWMERE', 'TRAVELER', 'LOOKS', 'LIKE', 'RAIN'];
 const HUGE = scaleFont(FONT_BOLD, 22), LOUD = scaleFont(FONT_BOLD, 4), MID = scaleFont(FONT_UI, 2);
 /** @type {any} */
 export default {
-  keep: ['tug'], id: 'road', width: 6400, start: 90, next: 'clockworks', music: 'night', lanterns: true, raft: true,
+  keep: ['tug'], id: 'road', ramps: [VIOLET], width: 6400, start: 90, next: 'clockworks', music: 'night', lanterns: true, raft: true,
   zones: { earth: { tone: '#413a3a', top: 'moss', pattern: 'courses', cell: [44, 10] }, log: { tone: '#54402f', top: 'moss', pattern: 'boards', cell: [60, 7] } },
   tones: { moss: '#5f7048', leaf: '#456450', leaf2: '#3c5a58' },
   ground: [[0, 624, 320, 'earth'], [680, 1000, 320, 'earth'], [1000, 1160, 296, 'earth'], [1160, 1424, 320, 'earth'], [1480, 1640, 304, 'earth'], [1696, 1800, 280, 'earth'], [1848, 2040, 256, 'earth'], [2040, 2304, 320, 'earth'], [2432, 2448, 320, 'earth'], [2576, 3200, 320, 'earth'],
@@ -101,7 +102,7 @@ export default {
   draw(sim, r, A) {
     const b = r.batch;
     b.style(ST.prop); b.rect(1560, 268, 3, 36, R_DARK[3]); b.rect(1546, 270, 30, 7, R_DARK[4]); b.rect(1552, 281, 26, 7, R_DARK[4]);
-    const owl = sim.t % 4 < 0.3 ? 1 : 0; b.rect(1226, 224 - owl, 8, 10 + owl, R_DARK[3]); b.rect(1227, 227 - owl, 2, 2, WHITE); b.rect(1231, 227 - owl, 2, 2, WHITE);
+    const owl = sim.t % 4 < 0.3 ? 1 : 0; critter(b, 'owl', 1230, 234, -1, owl);
   },
   /** @param {any} sim @param {any} r @param {any} A */
   fx(sim, r, A) {

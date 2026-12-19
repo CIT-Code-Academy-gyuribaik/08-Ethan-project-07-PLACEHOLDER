@@ -2,6 +2,8 @@
 // WILLOWMERE. He is the first quest NPC and stands on a stone by the well. He cannot move, only say his line, and he
 // watches the devs add, delete and test. Then a patch takes the stone away: he falls, and he can walk.
 // The others never notice anything. They say the same things over and over.
+import { prop } from '../props.js';
+import { critter } from '../critters.js';
 import { DOG, ST, PEOPLE, hash, ROSE, OCHRE, INK, STEEL, PALE, GOLD, R_DARK } from '../kit.js';
 
 import { drawBird } from '../puzzle.js';
@@ -132,7 +134,7 @@ goal(sim) { const s = sim.v; return s.step === 'flame' ? FORGE : s.step === 'lam
     if (s.tx < 1700 && s.step !== 'title' && (s.day === 1 || s.out)) { const p = P.traveler.pose; p.turn = s.tv || (SPOT > s.tx ? 1 : -1); p.legs = s.tv ? 'walk' : 'stand'; p.stride = (s.tx / 34) % 1; const hop = !s.tv ? T % 1.3 : 9, up = hop < 0.45 ? Math.round(Math.sin(hop / 0.45 * Math.PI) * 11) : 0; p.air = up; P.traveler.build(); P.traveler.draw(r, Math.round(s.tx), 320 - up); }
     if (s.stone) { b.style(ST.solid); b.rect(SPOT - 16, STONE, 32, 48, STEEL[0]); b.rect(SPOT - 18, STONE, 36, 5, STEEL[2]); b.rect(SPOT - 18, STONE, 36, 1, STEEL[3]); b.rect(SPOT - 19, 314, 38, 6, STEEL[1]); for (const [x, y, w] of [[-12, 12, 10], [2, 18, 11], [-9, 27, 14], [1, 36, 12]]) b.rect(SPOT + x, STONE + y, w, 1, R_DARK[3]); const y = STONE - 46 + Math.floor(T * 2) % 2 * 2; b.style(ST.glow); b.rect(SPOT - 2, y, 5, 10, GOLD); b.rect(SPOT - 2, y + 12, 5, 4, GOLD); }
     for (const [x, on] of /** @type {[number, boolean][]} */ ([[MIRA, s.step === 'free' && !s.q2], [BRAM + 14, s.step === 'free' && !s.q1]])) if (on && s.day === 2) { const y = 276 + Math.floor(T * 2) % 2 * 2; b.style(ST.glow); b.rect(x - 2, y, 4, 8, GOLD); b.rect(x - 2, y + 10, 4, 3, GOLD); }
-    if (s.duck) { b.style(ST.solid); const x = DUCK; b.rect(x - 11, 312, 24, 8, STEEL[1]); b.rect(x - 11, 312, 24, 2, STEEL[3]); b.rect(x - 8, 300, 17, 10, GOLD); b.rect(x - 11, 298, 5, 6, GOLD); b.rect(x + 2, 289, 10, 11, GOLD); b.rect(x + 12, 293, 5, 3, OCHRE[2]); b.rect(x + 8, 292, 2, 2, INK); b.rect(x - 5, 303, 8, 3, OCHRE[3]); b.rect(x - 2, 310, 2, 2, OCHRE[2]); b.rect(x + 4, 310, 2, 2, OCHRE[2]); }
+    if (s.duck) { b.style(ST.solid); const x = DUCK; b.rect(x - 11, 312, 24, 8, STEEL[1]); b.rect(x - 11, 312, 24, 2, STEEL[3]); critter(b, 'duck', x, 313, 1, 0, 1); }
     void DOG; for (let i = 0; i < s.copies; i++) { const p = P.mira.pose; p.legs = 'stand'; p.turn = -1; p.hands.fill(NaN); if (T % 4 < 2) p.hands.set([8, 20 + (Math.floor(T * 6) % 2) * 2, NaN, NaN]); P.mira.build(); P.mira.draw(r, 888 + i * 18, 320); }
     for (const [R, x, wave] of /** @type {any[]} */ ([[P.mira, MIRA, 1], [P.bram, BRAM + 14, 2], [P.tobb, TOBB, 0]])) {
       const p = R.pose; p.legs = 'stand'; p.turn = Math.abs(A.x - x) < 70 ? face(x) : -1; p.breath = Math.sin(T * 1.8 + x) > 0.4 ? 1 : 0; p.blink = (T + x) % 3.7 < 0.12 ? 1 : 0; p.hands.fill(NaN);
@@ -140,8 +142,8 @@ goal(sim) { const s = sim.v; return s.step === 'flame' ? FORGE : s.step === 'lam
       if (wave === 2) p.hands.set(T % 4 < 3.6 ? [9, 20 - Math.floor(T * 2) % 2 * 9, 5, 12] : [9, 11, 5, 12]);      // the same horseshoe, every second
       R.build(); R.draw(r, x, 320 - (wave === 1 ? Math.round(s.lift) : 0));
     }
-    b.style(ST.prop); b.rect(BRAM - 8, 308, 16, 5, STEEL[0]); b.rect(BRAM - 4, 313, 8, 7, R_DARK[2]); b.rect(MIRA - 40, 304, 30, 4, PALE[1]); b.rect(MIRA - 38, 308, 3, 12, R_DARK[3]); b.rect(MIRA - 14, 308, 3, 12, R_DARK[3]);
-    for (let i = 0; i < 3; i++) { b.rect(MIRA - 37 + i * 9, 300, 7, 4, PALE[2]); b.rect(MIRA - 36 + i * 9, 299, 5, 1, PALE[3]); }
+    b.style(ST.solid); prop(b, 'anvil', BRAM, 320); prop(b, 'table', MIRA - 40, 320);
+    
     LAMPS.forEach(([x, Y], i) => {
       b.style(ST.solid); b.rect(x - 1, Y - 34, 3, 34, R_DARK[2]); b.rect(x - 4, Y - 3, 9, 3, R_DARK[1]); b.rect(x - 5, Y - 48, 11, 2, R_DARK[1]); b.rect(x - 4, Y - 46, 9, 11, R_DARK[0]);
       if (s.lit[i]) { b.style(ST.bulb); b.rect(x - 3, Y - 45, 7, 9, GOLD); r.addLight({ x: x + 0.5, y: Y - 41, color: [1, .45, .14], intensity: .8, radius: 130, kind: 'point', soft: true }); }

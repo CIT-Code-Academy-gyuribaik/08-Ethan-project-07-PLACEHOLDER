@@ -4,8 +4,11 @@
 //   def.mobs    [kind, x, y, range]            kinds: crawl, fly, spit, fix (a boss)
 //   def.arenas  [{ x0, x1, waves: [[mob…]…], name?, won? }]   shut until every wave is gone
 //   def.cuts    [{ kind: 'sheet' | 'tear' | 'rope' | 'wire', x, y, w, h, n, done?, plank?: [x, y, w], ok? }]
+import { prop } from './props.js';
+import { critter } from './critters.js';
 import { font, FONT_UI, FONT_BOLD, scaleFont } from './engine/pixelcore.js';
-import { hash, MAG, CYAN, WHITE, INK, PLUM, GOLD, SEA, STEEL, R_DARK, ASH, OCHRE, SCARF, ST } from './kit.js';
+import { hash, MAG, CYAN, WHITE, INK, GOLD, STEEL, R_DARK, ASH, OCHRE, ST } from './kit.js';
+import { fixer, drawRuns } from './robot.js';
 const TEXT = scaleFont(FONT_UI, 2); void FONT_UI; void FONT_BOLD;
 export const HEARTS = 3;
 const HP = /** @type {Record<string, number>} */ ({ crawl: 2, fly: 1, spit: 3, fix: 18 }), TALL = /** @type {Record<string, number>} */ ({ crawl: 15, fly: 16, spit: 30, fix: 40 }), WIDE = /** @type {Record<string, number>} */ ({ crawl: 10, fly: 11, spit: 8, fix: 17 });
@@ -131,8 +134,8 @@ export function createFight(sim, def, RUN) {
       }
       for (const m of F.mobs) if (on(m.x) && m.f > 0) F.figure(b, r, m, f);
       b.style(ST.glow);
-      for (const s of F.shots) { const x = Math.round(s.x), y = Math.round(s.y); b.rect(x - 5, y - 5, 10, 10, INK); b.rect(x - 4, y - 4, 8, 8, f % 2 ? MAG : GOLD); b.rect(x - 2, y - 2, 4, 4, WHITE); r.addLight({ x, y, color: [1, .4, .3], intensity: .3, radius: 30, kind: 'point', soft: true }); }
-      for (const w of F.waves) for (let i = 0; i < 4; i++) { const h = 12 - i * 3; b.rect(Math.round(w.x - w.d * i * 4) - 2, w.y - h, 4, h, (i + f) % 2 ? MAG : CYAN); }
+      for (const s of F.shots) { const x = Math.round(s.x), y = Math.round(s.y); prop(b, 'shot', x, y, -1, f % 2); r.addLight({ x, y, color: [1, .4, .3], intensity: .3, radius: 30, kind: 'point', soft: true }); }
+      for (const w of F.waves) prop(b, 'shock', w.x, w.y, w.d, f % 2, 1);
       if (F.arena >= 0) { const a = def.arenas[F.arena]; b.style(ST.back); for (const q of [a.x0 - 6, a.x1]) for (let y = 0; y < 320; y += 8) b.rect(q + Math.floor(hash(f, y) * 5), y, 4, 6, y % 16 ? MAG : CYAN); }
       if (F.t > 0) {                                                   // the blade, and the cut it leaves in the air
         const u = 1 - F.t / 10, base = F.dir === 'up' ? -Math.PI / 2 : F.dir === 'down' ? Math.PI / 2 : F.face > 0 ? 0 : Math.PI, s = F.dir === 'side' ? F.face : sim.ctl.facing || 1, cx = A.x, cy = A.y - 15, a1 = base + s * (-1.15 + u * 2.3); b.style(ST.glow);
@@ -145,18 +148,13 @@ export function createFight(sim, def, RUN) {
     figure(b, r, m, f) {
       const x = Math.round(m.x), y = Math.round(m.y), h = TALL[m.k], w = WIDE[m.k]; b.style(ST.glow);
       if (m.f < 1) { for (let i = 0; i < 26; i++) { const a = hash(i, 7) * 6.28, d = (1 - m.f) ** 2 * (40 + hash(i, 3) * 60); b.rect(Math.round(x + (hash(i, 1) - .5) * w * 2 + Math.cos(a) * d), Math.round(y - hash(i, 2) * h + Math.sin(a) * d), 4, 3, i % 3 ? (i % 2 ? MAG : CYAN) : INK); } return; }      // it forms out of the mess
-      r.addLight({ x, y: y - h / 2, color: [1, .1, .45], intensity: .35, radius: m.k === 'fix' ? 110 : 52, kind: 'point', soft: true }); const W1 = m.flash > 0 ? WHITE : 0, c = (/** @type {number} */ k) => W1 || k;
-      if (m.k === 'crawl') { const sq = f % 4 < 2 ? 1 : 0; for (let q = 0; q < 7; q++) { const ww = Math.round(22 * Math.sqrt(1 - (q / 7.5) ** 2)) + (q ? 0 : 2) + sq; b.rect(x - (ww >> 1), y - 2 - q * 2 + (q > 4 ? sq : 0), ww, 2, c(q === 6 ? MAG : PLUM)); } for (let i = 0; i < 4; i++) b.rect(x - 9 + Math.floor(hash(f, i) * 16), y - 4 - i * 2, 4, 2, c(i % 2 ? CYAN : MAG)); for (const s of [0, 6]) { b.rect(x - 5 + s + m.d * 3, y - 11, 4, 4, WHITE); b.rect(x - 4 + s + m.d * 4, y - 10, 2, 3, INK); } }
-      else if (m.k === 'fly') { const fl = f % 2 * 4, hot = m.s === 'aim' && f % 2; b.rect(x - 11, y - 16, 22, 17, INK); b.rect(x - 10, y - 15, 20, 15, c(hot ? WHITE : ASH[2])); b.rect(x - 10, y - 15, 20, 4, c(MAG)); b.rect(x + 6, y - 14, 3, 2, WHITE); for (let i = 0; i < 5; i++) { b.rect(x - 3 + i, y - 9 + i, 2, 2, PLUM); b.rect(x + 2 - i, y - 9 + i, 2, 2, PLUM); } for (const s of [-1, 1]) { b.rect(x + (s > 0 ? 11 : -18), y - 15 + fl, 7, 3, CYAN); b.rect(x + (s > 0 ? 12 : -16), y - 12 + fl, 4, 2, SEA); } }      // an error box with wings
-      else if (m.k === 'spit') { const op = m.s === 'aim'; b.rect(x - 8, y - 30, 16, 30, INK); for (let q = 0; q < 13; q++) b.rect(x - 7 + (hash(f, q) > .85 ? 2 : 0), y - 28 + q * 2, 14, 2, c([ASH[1], ASH[2], SEA][Math.floor(hash(q, 5) * 3)])); b.rect(x - 4 + m.d * 2, y - 25, 3, 4, MAG); b.rect(x + 2 + m.d * 2, y - 25, 3, 4, MAG); b.rect(x - 4 + m.d * 2, y - 18, 9, op ? 8 : 2, INK); if (op) b.rect(x - 2 + m.d * 2, y - 16, 5, 4, f % 2 ? GOLD : MAG); }
+      r.addLight({ x, y: y - h / 2, color: m.k === 'fix' ? [1, .82, .8] : [1, .1, .45], intensity: m.k === 'fix' ? .45 : .1, radius: m.k === 'fix' ? 80 : 52, kind: 'point', soft: true }); const W1 = m.flash > 0 ? WHITE : 0, c = (/** @type {number} */ k) => W1 || k;
+      b.style(ST.solid); if (m.k === 'crawl') critter(b, 'crawl', x, y, m.d, (f >> 1) % 2, 0, m.flash > 0);
+      else if (m.k === 'fly') critter(b, 'fly', x, y, m.d, f % 2, m.s === 'aim' && f % 2 ? 1 : 0, m.flash > 0);
+      else if (m.k === 'spit') critter(b, 'spit', x, y, m.d, m.s === 'aim' ? 1 : 0, (f >> 1) % 3, m.flash > 0);
       else {
-        const tired = m.s === 'tired', sh = tired ? 5 : 0, hot = m.s === 'aim' && f % 2, air = m.s === 'leap'; b.style(ST.solid);
-        for (const s of [-10, 4]) { b.rect(x + s, y - 8 - (air ? -3 : 0), 7, 8, INK); b.rect(x + s + 1, y - 7 - (air ? -3 : 0), 5, 6, c(STEEL[1])); }
-        b.rect(x - 18, y - 34 + sh, 36, 27 - sh, INK); b.rect(x - 16, y - 32 + sh, 32, 23 - sh, c(hot ? WHITE : ASH[2])); b.rect(x - 16, y - 32 + sh, 32, 3, c(ASH[3])); b.rect(x - 16, y - 13, 32, 4, c(ASH[1]));
-        b.rect(x - 3, y - 27 + sh, 7, 15, c(SCARF[1])); b.rect(x - 7, y - 23 + sh, 15, 7, c(SCARF[1]));      // the red cross
-        b.rect(x - 11, y - 47 + sh, 22, 14, INK); b.rect(x - 9, y - 45 + sh, 18, 10, R_DARK[2]); for (const s of [-6, 3]) if (tired) b.rect(x + s, y - 40 + sh, 4, 1, CYAN); else b.rect(x + s + m.d, y - 43 + sh, 4, 5, m.hp <= HP.fix / 2 ? MAG : CYAN); b.rect(x - 1, y - 53 + sh, 2, 6, INK); b.rect(x - 2, y - 56 + sh, 4, 4, f % 4 < 2 ? MAG : R_DARK[3]);
-        const ay = m.s === 'throw' ? -30 : tired ? -12 : -22; for (const s of [-1, 1]) { b.rect(x + (s > 0 ? 18 : -26), y + ay, 8, 6, INK); b.rect(x + (s > 0 ? 18 : -25), y + ay + 1, 7, 4, c(STEEL[2])); b.rect(x + (s > 0 ? 24 : -30), y + ay - 3, 6, 11, c(OCHRE[2])); }
-        if (tired) { b.style(ST.glow); for (let i = 0; i < 3; i++) { const a = sim.t * 5 + i * 2.1; b.rect(Math.round(x + Math.cos(a) * 16), Math.round(y - 52 + Math.sin(a) * 4), 3, 3, GOLD); } }
+        const tired = m.s === 'tired'; b.style(ST.solid); drawRuns(b, fixer(m.s, sim.t, m.hp <= HP.fix / 2), x, y, m.d, m.flash > 0);
+        if (tired) { b.style(ST.glow); for (let i = 0; i < 3; i++) { const a = sim.t * 5 + i * 2.1; b.rect(Math.round(x + Math.cos(a) * 16), Math.round(y - 66 + Math.sin(a) * 4), 3, 3, GOLD); } }
       }
       if (m.k !== 'fix' && m.hp < HP[m.k]) { b.style(ST.glow); for (let i = 0; i < HP[m.k]; i++) b.rect(x - HP[m.k] * 3 + i * 6, y - h - 8, 5, 2, i < m.hp ? MAG : INK); }
     },

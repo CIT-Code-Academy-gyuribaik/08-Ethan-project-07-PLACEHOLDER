@@ -1,5 +1,6 @@
 // @ts-check
 // What the hidden world looks like: doors, giant flowers, secret walls, the moves on their stones, and the small things in every room.
+import { critter } from './critters.js';
 import { ST, R_DARK, PALE, OCHRE, ROSE, STEEL, ASH, GOLD, WHITE, CYAN, SEA, INK, MAG, TOP, hash, H } from './kit.js';
 import { hexToLinear } from './engine/pixelcore.js';
 const GREEN = [0x2a6c6c, 0x3a8c88, 0x52b4a8];
@@ -66,8 +67,8 @@ export function createDress(sim, def, floorAt) {
       const q = def.power; if (q && !RUN.powers.has(q[0]) && seen(q[1], q[2])) { const x = q[1], y = q[2], k = y - 24 + Math.round(Math.sin(sim.t * 2) * 3); if (R) { b.style(ST.solid); b.rect(x - 14, y - 6, 28, 6, ASH[1]); b.rect(x - 10, y - 10, 20, 4, ASH[2]); } b.style(ST.glow);
         if (q[0] === 'flute') { b.rect(x - 10, k + 2, 21, 4, OCHRE[2]); b.rect(x - 10, k + 2, 21, 1, OCHRE[3]); for (let i = 0; i < 4; i++) b.rect(x - 4 + i * 4, k + 3, 1, 2, INK); } else if (q[0] === 'grip') { for (let i = 0; i < 3; i++) b.rect(x - 6 + i * 5, k - 6 + i * 2, 3, 12, WHITE); } else if (q[0] === 'dash') { for (let i = 0; i < 3; i++) b.poly([x - 9 + i * 7, k - 6, x - 3 + i * 7, k, x - 9 + i * 7, k + 6], CYAN); } else for (const s of [-1, 1]) for (let i = 0; i < 4; i++) b.rect(x + s * (3 + i * 3) - 1, k - 6 + i * 2, 3, 9 - i * 2, WHITE);
         light(r, x, k, q[0] === 'dash' ? CYAN : GOLD, .5, 70); }
-      if (R?.ducks) for (let i = 0; i < 14; i++) { const x = 130 + i * 31, y = i > 4 && i < 9 ? 0 : 1, X = y ? x : x, f = R.rock.find((/** @type {number[]} */ t) => X >= t[0] * 16 && X < (t[0] + t[2]) * 16), Y = (f ? f[1] * 16 : 304) - (Math.floor(sim.t * 3 + i * .7) % 5 === 0 ? 2 : 0); b.style(ST.solid); b.rect(X - 7, Y - 8, 14, 8, i === 6 ? WHITE : GOLD); b.rect(X + 2, Y - 14, 7, 7, i === 6 ? WHITE : GOLD); b.rect(X + 9, Y - 11, 3, 2, OCHRE[2]); b.rect(X + 6, Y - 13, 1, 2, INK); }
-      if (R?.crow) { b.style(ST.solid); for (let i = 0; i < 26; i++) b.rect(262 + i * 4, 236 - Math.floor(hash(i, 2) * 8), 3, 6, [STEEL[2], GOLD, OCHRE[2], STEEL[3]][i % 4]); const y = 218 - (Math.floor(sim.t) % 4 === 0 ? 2 : 0); b.rect(322, y, 13, 9, WHITE); b.rect(331, y - 6, 8, 8, WHITE); b.rect(339, y - 3, 4, 2, OCHRE[2]); b.rect(335, y - 4, 1, 1, INK); b.rect(316, y + 1, 7, 4, ASH[2]); b.rect(327, y + 9, 1, 4, OCHRE[1]); b.rect(331, y + 9, 1, 4, OCHRE[1]); }
+      if (R?.ducks) for (let i = 0; i < 14; i++) { const x = 130 + i * 31, y = i > 4 && i < 9 ? 0 : 1, X = y ? x : x, f = R.rock.find((/** @type {number[]} */ t) => X >= t[0] * 16 && X < (t[0] + t[2]) * 16), Y = (f ? f[1] * 16 : 304) - (Math.floor(sim.t * 3 + i * .7) % 5 === 0 ? 2 : 0); b.style(ST.solid); critter(b, 'duck', X, Y, 1, i === 6 ? 1 : 0); }
+      if (R?.crow) { b.style(ST.solid); for (let i = 0; i < 26; i++) b.rect(262 + i * 4, 236 - Math.floor(hash(i, 2) * 8), 3, 6, [STEEL[2], GOLD, OCHRE[2], STEEL[3]][i % 4]); const y = 218 - (Math.floor(sim.t) % 4 === 0 ? 2 : 0); critter(b, 'bird', 329, y + 13, 1, 0, 1); }
       for (const g of sim.ghost) { b.style(ST.back); const c = sim.moves.pull >= 0 || sim.moves.flung > 0 ? ROSE[2] : CYAN; if (g[2] > .08) { b.rect(g[0] - 4, g[1] - 22, 8, 8, c); b.rect(g[0] - 3, g[1] - 14, 6, 12, c); } }
     },
     /** in front of him: the flute at his mouth, its notes, the vine that holds him @param {any} r @param {any} A */

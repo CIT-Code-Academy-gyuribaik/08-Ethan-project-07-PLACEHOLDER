@@ -1,11 +1,11 @@
 // @ts-check
 // THE MACHINE ROOM. The devs try everything: they lock the doors, switch off gravity, switch off the light, send their repair robot,
 // delete the place behind him. Then they have him. And then the Bug comes. Not to help: it is hungry, and the cursor looks tasty.
-import { ST, hash, INK, MAG, CYAN, WHITE, GOLD, STEEL, R_DARK } from '../kit.js'; import { wireSign, NOTE } from '../stuff.js'; import { drawBug } from '../boss.js';
+import { ST, hash, INK, MAG, CYAN, WHITE, GOLD, STEEL, R_DARK } from '../kit.js'; import { wireSign, NOTE } from '../stuff.js'; import { drawBug } from '../bug.js';
 const ME = 'YOU', LOCK = 800, LOW = [1010, 1850], DARK = [2080, 2980], EDGE = 6600, OUT = 8700;
 /** @type {any} */
 export default {
-  id: 'lockdown', torn: true, broken: true, specks: true, hearts: true, width: 8900, free: [6630], start: 90, next: null, music: 'clock', quick: 62,
+  id: 'lockdown', torn: true, broken: true, specks: true, hearts: true, width: 8900, free: [6630], start: 90, next: 'testroom', music: 'clock', quick: 62,
   zones: { deck: { tone: '#3a4058', top: 'steel', pattern: 'panels', cell: [24, 12] } }, tones: { steel: '#6a7898', iron: '#463a3e', copper: '#8a5a3c', beam: '#2c3044' },
   ground: [[0, 1010, 320, 'deck'], [1130, 1250, 280, 'deck'], [1350, 1480, 248, 'deck'], [1590, 1720, 280, 'deck'], [1830, 2400, 320, 'deck'], [2464, 2720, 320, 'deck'], [2780, 4080, 320, 'deck'], [4360, 4760, 320, 'deck'], [4820, 5080, 320, 'deck'], [5140, 5360, 304, 'deck'], [5420, 5600, 288, 'deck'], [5660, 5860, 320, 'deck'], [5920, 7060, 320, 'deck'], [7120, 7420, 320, 'deck'], [7480, 7600, 304, 'deck'], [7660, 8060, 320, 'deck'], [8330, 8900, 320, 'deck']],
   ledges: [[2180, 2250, 272, 'deck'], [4500, 4580, 272, 'deck']], ladders: [], rides: [], pistons: [[3860, 320, 0], [3950, 320, .5], [4660, 320, .25], [8000, 320, 0]], thorns: [[2310, 2340, 320], [2600, 2630, 320], [5000, 5026, 320], [210, 236, 320], [6140, 6170, 320], [6290, 6326, 320], [6450, 6476, 320], [6750, 6780, 320], [7200, 7230, 320], [8640, 8666, 320]],
@@ -54,7 +54,7 @@ export default {
     if (g.on && g.y < 320) { g.vy += 900 * dt; g.y = Math.min(320, g.y + g.vy * dt); if (g.y >= 320) { sim.cam.addTrauma(.9); sim.sound('explosion'); } }
     if (s.step === 'del') { s.del = Math.min(.99, s.del + dt * (s.del < .7 ? .3 : .12)); if (sim.tick % 9 === 0) sim.sound('blip', { pitch: .5 + s.del, gain: .3 }); }
     if (s.step === 'bite' || s.step === 'free') { s.bite += dt; const k = Math.floor(sim.tick / 4); const u = Math.min(1, s.bite / 2.4), hop = Math.sin(u * Math.PI) * 110, calm = s.step === 'free' ? .35 : 1; sim.point(EDGE + 26 - u * 122 + (hash(k, 1) - .5) * 26 * calm, 288 - hop + (hash(k, 2) - .5) * 20 * calm); g.y = 320 - hop; g.x = sim.cx + 24; g.look = -1; if (sim.tick % (s.step === 'free' ? 24 : 14) === 0 && Math.abs(A.x - g.x) < 420) { sim.sound('hit', { gain: .5, pitch: .8 + hash(k, 3) * .4 }); if (s.step === 'bite') sim.cam.addTrauma(.25); s.crack = .12; } }
-    if (s.step === 'free' && A.x > OUT && A.grounded && !sim.cine) { s.step = 'out'; sim.objective = ''; sim.music.hush(); sim.scene([{ walk: OUT + 14 }, { wait: .5 }, { do: () => sim.sound('hit', { pitch: .5 }) }, { say: [['THE BUG', '...burp.']] }, { wait: .4 }, { do: () => { s.light = .01; sim.sound('whoosh'); } }, { wait: 1.6 }], () => sim.theEnd()); }
+    if (s.step === 'free' && A.x > OUT && A.grounded && !sim.cine) { s.step = 'out'; sim.objective = ''; sim.music.hush(); sim.scene([{ walk: OUT + 14 }, { wait: .5 }, { do: () => sim.sound('hit', { pitch: .5 }) }, { say: [['THE BUG', '...burp.']] }, { wait: .4 }, { do: () => { s.light = .01; sim.sound('whoosh'); } }, { wait: 1.6 }], () => sim.leave('testroom', { out: 12, hold: 8, in: 40, color: 0xffffff })); }
     if (s.light > 0) s.light = Math.min(1, s.light + dt * .8);
     if (s.step === 'go' && A.x > EDGE - 10 && A.grounded) {
       s.step = 'caught'; sim.chasing = false; sim.music.hush(); sim.sound('hit'); sim.cam.addTrauma(.7); for (const m of sim.fight.mobs) m.dead = true; const at = { x: EDGE, y: 306 };

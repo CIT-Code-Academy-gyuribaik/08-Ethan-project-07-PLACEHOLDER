@@ -85,3 +85,28 @@
 - "more parkour rooms that is not a sub", "use the flute a lot": three places ON THE MAIN ROAD. Roofs (train > sea), Flower valley (mountain > castle), Between the folders (settings > wrong games; every Q swaps the pink and blue blocks).
 - Floors must lie on multiples of 8 px, or he stands beside the drawn floor.
 - Autopilot village to end: 41.3 min, 12 deaths. How hard it is for a person is not tested.
+
+## 2026-12-14: the test room (user: behind the EXIT is "a place where the devs test stuff before publish")
+- User's choices: he meets test dummies and cut characters; the rules keep changing, he sneaks past testers, he tests a boss. The user writes the ending: the place stops at a closed door that opens, TO BE CONTINUED. What is behind the door is not decided.
+- Every changing rule shows a bar and beeps three times before it changes. A tester always warns first, and being caught costs one heart, not a life.
+- BOSS_NEW: after every 5 hits an UPDATE window falls in. Cut it in time and the boss does not get the laser / the speed. The last one (cannot die) has no time limit and has to be cut.
+- `def.clean`: no torn sky and no growth on the ground in this place.
+- The flute does not swap the blocks here, the clock does; near testers it makes the dummies dance and buys time.
+- The user said the robot's quality was bad (flat rectangles). `robot.js` now shades every part pixel by pixel from one light and keeps each pose; BOSS_NEW and THE FIX use it. Draw big characters this way, not with a few rectangles.
+
+## 2026-12-14: the Snow Giant (user: "quality sucks and hard")
+- `giant.js`: a furry yeti drawn with the tools of `robot.js`. Fight made easier on purpose: three hearts instead of one hit, 4 hits instead of 5, slower walk and snowballs, at most two snowballs, longer warnings, a red mark where he will land, and a death keeps the damage he already has.
+
+## 2026-12-14: everything in the style of the hero (user's request)
+- `dragon.js`, `bug.js` (THE BUG: looks only, its fight is untouched) and `critters.js` (birds, crows, hen, mole, hedgehog, ducks, owl, storm cloud, the three mobs, cube, swamp, Steve, crates, balloons, the sprites of the old games, the hearts). All of them use the shading tools of `robot.js`: ink outline, one light, real parts. No creature is made of plain rectangles any more.
+- The autopilot dies over and over on `options` from 2350, 3030 and 3990 (the flying mob at 4320). It did so before this change too; the jump itself is easy.
+- THE BUG was a beetle for one day. The user does not like insects or bugs, so it is a furry one-eyed beast with horns now (`bug.js`). The name stays: it is a bug in the code. No insects anywhere in the game.
+- `props.js`: the things and effects, same tools: ballista, bolts, fire, fireballs, floor shocks, icicles, snowballs, crown, spears, big-wheel cabins, hay, wagons, wheels, signals, anvil, bread table, and the blocks, arrows, crowd, shots and planet of the old games. Floor shocks are spikes (the first try looked like a caterpillar). The planet stays dark, so that pink shots are easy to see on it.
+- `GLITCH` (kit.js) is the pink of the tear; `area.js` adds it to the palette of every area with hearts, or the snap turns it dull.
+- Checked: 76 save points (only the three on `options` above fail, autopilot only), hidden rooms, traps, random keys in ten places, every place from the built file. 60 fps and about 1 s of loading on the user's Mac. The nest's fire needs later moves; that is not a bug.
+- The hero could end up outside the block game (a block that landed on him while he could not die pushed him through the thin wall). Now a landing block always puts him on top, and outside the walls he is put back at once.
+- Dance machine made easier (user: too hard): slower, simpler notes, wider timing, half the penalties, all four lanes side by side.
+
+## 2026-12-15: phase 2 for three bosses (user: "add phases to some bosses")
+- At half health: a roar (he cannot be hurt), PHASE 2 on the screen, a red name and bar, one new attack. Giant: landings send a shock both ways, and one heart comes back. Dragon (2 left): fire over the whole roof with one gap marked in gold. Champion: one dash becomes a high jump and a slam.
+- THE BUG is untouched (user rule). YOU? and BOSS_NEW already had phases.

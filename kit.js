@@ -8,7 +8,11 @@ export const LEGS = rampFrom([0x1a1826, 0x3c3850, 0x686080], 4), SCARF = rampFro
 export const STEEL = rampFrom([0x46548c, 0x8ca0cc, 0xdce8f8], 4), ROSE = rampFrom([0x6a2c44, 0xb85c78, 0xf0a8b0], 4), OCHRE = rampFrom([0x5c3c18, 0xb07c34, 0xeccc84], 4), ASH = rampFrom([0x4a464c, 0x98949c, 0xe4e0e4], 4);
 export const GILT = rampFrom([0x6a3c10, 0xd89030, 0xffe08a], 4);
 export const R_DARK = rampFrom([0x140e16, 0x241a22, 0x382a30, 0x56424a], 5), PALE = rampFrom([0x8a5a34, 0xe0b070, 0xffe6b0], 5);
+/** the fur of THE BUG; only the areas that ask for it (def.ramps) have it in their palette */
+export const VIOLET = rampFrom([0x2e2048, 0x6a4c94, 0x9474c4, 0xc8b0ec], 5);
 export const MAG = 0xff2f9a, CYAN = 0x3ce8e0, WHITE = 0xf4f0f8, INK = 0x0c0810, PLUM = 0x8a1858, SEA = 0x3a8c88, GOLD = 0xffd69a;
+/** what came out of the tear; in the palette of every area where he has hearts */
+export const GLITCH = [INK, PLUM, 0xc0207a, MAG, 0xff9ad0];
 export const CAST_COLORS = [MAG, CYAN, WHITE, INK, PLUM, SEA, GOLD], CAST_RAMPS = [R_DARK, PALE, SKIN, TOP, LEGS, SCARF, HAIR, STEEL, GILT];
 
 /** a seeded value 0..1 for a held step @param {number} a @param {number} b */
@@ -49,6 +53,7 @@ export const PEOPLE = {
   sailor: person('sailor', { top: STEEL, legs: STEEL, skin: STEEL, hair: STEEL, face: false }),
   keeper: person('keeper', { top: STEEL, legs: STEEL, skin: STEEL, hair: ASH, H: 28, hem: 0.2, face: false }),
   real: person('real', { top: GILT, legs: STEEL, hair: OCHRE, H: 30, build: 1.15 }),
+  dummy: person('dummy', { top: GILT, legs: GILT, skin: GILT, hair: GILT, face: false }),
   wood: person('wood', { top: SCARF, legs: LEGS, hair: LEGS, H: 29, build: 1.3 }),
 };
 export const DOG = createQuadruped({ L: 16, coat: OCHRE, belly: ASH.slice(1), outline: INK, ears: 'flop', earLen: 1.1, headSize: 0.27, neck: 0.05, snout: 0.75, girth: 0.44, legs: 0.36, tailLen: 0.42, tailW: 0.11, z: Z.ACTOR, name: 'pixel' });
@@ -57,7 +62,7 @@ export const SHEEP = createQuadruped({ L: 18, coat: ASH.slice(1), dark: LEGS, ou
 export const blank = (name, ramp) => person(name, { top: ramp, legs: ramp, skin: ramp, hair: ramp });
 
 const flat = (/** @type {any} */ o) => makeStyle({ z: 0.45, occ: 0, emis: 0, emisGI: null, outline: null, shade: 'flat', ...o });
-export const ST = { wall: flat({ z: 0.36, emis: 26, emisGI: 0 }), pane: flat({ z: 0.36, emis: 110, emisGI: 0 }), paper: flat({ z: 0.6, emis: 90, emisGI: 0 }), line: flat({ z: 0.58, emis: 90, emisGI: 0 }), floor: flat({ z: 0.385, emis: 80, emisGI: 0 }), him: flat({ z: 0.41, emis: 70, emisGI: 0 }), twin: flat({ z: 0.41, emis: 0, emisGI: 0 }), body: flat({ z: 0.54, emis: 0, emisGI: 0 }), pic: flat({ z: 0.55, emis: 40, emisGI: 0 }), glow: flat({ z: 0.37, emis: 90, emisGI: 0 }), prop: flat({ emis: 50, emisGI: 0 }), solid: flat({ z: 0.43 }), back: flat({ z: 0.5, emis: 24, emisGI: 0 }), bulb: flat({ z: 0.42, emis: 115, emisGI: 0 }) };
+export const ST = { wall: flat({ z: 0.36, emis: 26, emisGI: 0 }), pane: flat({ z: 0.36, emis: 110, emisGI: 0 }), paper: flat({ z: 0.6, emis: 90, emisGI: 0 }), line: flat({ z: 0.58, emis: 90, emisGI: 0 }), floor: flat({ z: 0.385, emis: 80, emisGI: 0 }), him: flat({ z: 0.41, emis: 70, emisGI: 0 }), twin: flat({ z: 0.41, emis: 0, emisGI: 0 }), body: flat({ z: 0.54, emis: 0, emisGI: 0 }), pic: flat({ z: 0.55, emis: 40, emisGI: 0 }), glow: flat({ z: 0.37, emis: 90, emisGI: 0 }), prop: flat({ emis: 50, emisGI: 0 }), solid: flat({ z: 0.43 }), back: flat({ z: 0.5, emis: 24, emisGI: 0 }), bulb: flat({ z: 0.42, emis: 115, emisGI: 0 }), screen: flat({ z: 0.6, emis: 170, emisGI: 0 }) };
 
 /** a toothed wheel as a shape centred on (r, r) @param {number} r @param {number} teeth @param {number} spokes @param {number} rim */
 export function gearShape(r, teeth, spokes, rim, hub = r * 0.2, sw = Math.max(2, r * 0.08)) {

@@ -63,7 +63,7 @@ export const POWERS = {
   cutter: { name: 'THE CUTTER', tip: 'Press X to cut! UP or DOWN cuts that way.' },
 };
 /** the story's places on the map */
-export const SPOTS = { village: [40, 140], fields: [73, 140], twin: [106, 140], fair: [139, 140], train: [172, 140], sea: [205, 140], mountain: [238, 140], castle: [271, 140], road: [304, 140], clockworks: [337, 140], oldtown: [370, 140], unfinished: [403, 140], grid: [436, 140], desk: [469, 140], leak: [502, 140], options: [535, 140], games: [568, 140], lockdown: [601, 140], roofs: [188, 174], valley: [254, 174], folders: [551, 174] };
+export const SPOTS = { village: [40, 140], fields: [73, 140], twin: [106, 140], fair: [139, 140], train: [172, 140], sea: [205, 140], mountain: [238, 140], castle: [271, 140], road: [304, 140], clockworks: [337, 140], oldtown: [370, 140], unfinished: [403, 140], grid: [436, 140], desk: [469, 140], leak: [502, 140], options: [535, 140], games: [568, 140], lockdown: [601, 140], testroom: [601, 174], roofs: [188, 174], valley: [254, 174], folders: [551, 174] };
 
 const px = (/** @type {number} */ t) => t * U, mid = (/** @type {number} */ t) => t * U + 8;
 /** every door of a place, as it lies there @param {string} id */

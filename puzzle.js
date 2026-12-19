@@ -1,16 +1,14 @@
 // @ts-check
 // The puzzles. Each is { uses, update, draw, goal } and calls its `done` once. goal(): where the autopilot stands next (it knows the answers).
-import { font, FONT_BOLD, FONT_UI, scaleFont } from './engine/pixelcore.js';
+import { critter } from './critters.js';
+import { font, FONT_BOLD, scaleFont } from './engine/pixelcore.js';
 import { ST, GOLD, OCHRE, STEEL, PALE, R_DARK, ROSE, INK, WHITE, CYAN, MAG, hash } from './kit.js';
 export const LETTER = scaleFont(FONT_BOLD, 2);
 const glow = (/** @type {any} */ r, /** @type {number} */ x, /** @type {number} */ y, /** @type {number[]} */ color, k = .4, radius = 60) => r.addLight({ x, y, color, intensity: k, radius, kind: 'point', soft: true });
 
 /** A bird at rest or in the air @param {any} b @param {number} x @param {number} y its feet @param {number} d @param {boolean} fly @param {number} T @param {number} body @param {number} wing */
 export function drawBird(b, x, y, d, fly, T, body, wing) {
-  x = Math.round(x); y = Math.round(y); const up = Math.floor(T * 11) % 2, at = (/** @type {number} */ dx, /** @type {number} */ w) => (d > 0 ? x + dx : x - dx - w); b.style(ST.solid);
-  if (fly) { b.rect(x - 6, y - 10, 12, 5, body); b.rect(at(5, 5), y - 13, 5, 6, body); b.rect(at(10, 4), y - 11, 4, 2, OCHRE[3]); b.rect(at(-11, 6), y - 9, 6, 2, body); for (let i = 0; i < 4; i++) b.rect(at(-6 + i * 2, 5), up ? y - 13 - i * 3 : y - 6 + i * 3, 5, 3, wing); }
-  else { b.rect(x - 4, y - 15, 8, 12, body); b.rect(x - 5, y - 12, 10, 7, body); b.rect(at(-1, 7), y - 21, 7, 7, body); b.rect(at(6, 4), y - 18, 4, 2, OCHRE[3]); b.rect(at(-8, 4), y - 5, 4, 6, body); b.rect(at(-4, 5), y - 11, 5, 7, wing); b.rect(x - 2, y - 3, 1, 3, OCHRE[2]); b.rect(x + 2, y - 3, 1, 3, OCHRE[2]); }
-  b.rect(at(fly ? 7 : 3, 2), y - (fly ? 12 : 19), 2, 2, wing === STEEL[2] ? INK : WHITE);
+  b.style(ST.solid); critter(b, 'bird', x, y, d, fly ? 1 + Math.floor(T * 11) % 2 : 0, body === WHITE ? 1 : 0); void wing;
 }
 
 /** Bells: somebody plays a tune, he plays it back. The tunes are the start of his own theme @param {any} sim @param {{ xs: number[], y: number, tunes: number[][], near: (A: any) => boolean, done: () => void }} o */

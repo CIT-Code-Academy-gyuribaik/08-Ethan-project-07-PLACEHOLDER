@@ -10,7 +10,7 @@ const DECOR = {
   village: { leaves: [0xc88048, 0xe0a060], dust: 0xc8a890 }, fields: { leaves: [0xeccc84, 0xd89030], dust: 0xe0b070 }, twin: { leaves: [0xb8c0d8, 0x8ca0cc], dust: 0xc0c8e0 },
   roofs: { dust: 0xa89cc8 }, valley: { leaves: [0xf0a8b0, 0xeccc84], dust: 0xc8e0c0 }, folders: { dust: 0x8cc0c0 }, fair: { dust: 0x9a88c0 }, train: { dust: 0x8088a8 }, sea: { dust: 0xb8d0e0, water: true }, mountain: { dust: 0xf4f8ff }, castle: { sparks: true, dust: 0xc8a090, hall: [790, 3620] },
   road: { leaves: [0x4e7a5c, 0x6a8a58], dust: 0x8090b8 }, oldtown: { leaves: [0xc8b088, 0xa08868], dust: 0xd0c0a0 }, clockworks: { steam: true, dust: 0xb08060, chains: true }, unfinished: { dust: 0xa8a0c0, chains: true },
-  leak: { dust: 0xd08ac0 }, options: { racks: true, dust: 0x8ca0d8 }, games: { racks: [0, 620], dust: 0x8ca0d8 }, lockdown: { racks: true, steam: true, dust: 0x8ca0d8 }, desk: { doodles: true, dust: 0xb4c0dc },
+  leak: { dust: 0xd08ac0 }, options: { racks: true, dust: 0x8ca0d8 }, games: { racks: [0, 620], dust: 0x8ca0d8 }, testroom: { dust: 0xd8dce8 }, lockdown: { racks: true, steam: true, dust: 0x8ca0d8 }, desk: { doodles: true, dust: 0xb4c0dc },
 };
 /** racks stand clear of doors, gaps and steps: [x, floor, height, kind] @param {any} def @returns {number[][]} */
 function racksOf(def) {

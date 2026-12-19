@@ -2,7 +2,7 @@
 
 A story platformer for the browser, in lit pixel art. You are the first quest NPC in a cosy village. You cannot move. Then a patch goes wrong.
 
-Made for about 45 minutes of play (the autopilot, which makes almost no mistakes, needs 41), with cutscenes, many boss fights, flute parkour and puzzles. The story is not finished yet.
+Made for about 45 minutes of play (the autopilot, which makes almost no mistakes, needs about 44), with cutscenes, many boss fights, flute parkour and puzzles. The story is not finished yet.
 
 ## Play
 
@@ -21,7 +21,7 @@ Made for about 45 minutes of play (the autopilot, which makes almost no mistakes
 
 ## Files
 
-- `areas/` the places, in order: village, fields, twin, fair, train, roofs, sea, mountain, valley, castle, road, clockworks, oldtown, unfinished, grid, desk, leak, options, folders, games, lockdown. Level layout, people, lines and cutscenes are here
+- `areas/` the places, in order: village, fields, twin, fair, train, roofs, sea, mountain, valley, castle, road, clockworks, oldtown, unfinished, grid, desk, leak, options, folders, games, lockdown, testroom. Level layout, people, lines and cutscenes are here
 - `area.js` what every area shares: movement, dialogue, hazards, saving, drawing, the ending
 - `boss.js` the Champion and the Bug · `mirror.js` the last fight · `paper.js` the graph-paper drawings of him · `puzzle.js` the four puzzles
 - `kit.js` the characters and colours
@@ -41,8 +41,9 @@ Testing: `?demo=1` plays by itself, `?at=clockworks` starts in an area, `&from=4
 - `areas/desk.js` (the rest of the white paper, the big cut), `areas/leak.js` (torn world, mobs), `areas/lockdown.js` (machine room, THE FIX, the Bug eats the cursor)
 - `fight.js` the cutter (X), hearts, mobs, arenas, things to cut · `stuff.js` pencils, dots, wire signs, torn sky · `fire.js` fires and where they burn (`node tools/fires.mjs` checks them)
 - `parkour.js` falling tiles, floating flowers, hanging thorns, pink and blue blocks, and an autopilot that plays them: used by `areas/roofs.js`, `areas/valley.js`, `areas/folders.js`
+- `areas/testroom.js` (behind the EXIT: changing rules, testers, the cut characters), `boss3.js` (BOSS_NEW, patched while he fights it), `robot.js` (how the two robots look)
 - `decor.js` baked furniture (machines, armour, chains, arcade cabinets) and small moving things (leaves, sparks, steam, dust)
 - `looks.js` skies, hills, grass, light beams and mist for every place
-- `areas/mountain.js` (ice, flower chasm, wind, avalanche, the Snow Giant), `areas/castle.js` (sleepy guards, burning towers, the Dragon, the ride), `areas/games.js` (four wrong games). The giant and the dragon are in `boss2.js`
+- `areas/mountain.js` (ice, flower chasm, wind, avalanche, the Snow Giant), `areas/castle.js` (sleepy guards, burning towers, the Dragon, the ride), `areas/games.js` (four wrong games). The giant and the dragon are in `boss2.js` (their looks: `giant.js`, `dragon.js`; the Bug's: `bug.js`; things, fire and effects: `props.js`; every small creature: `critters.js`)
 - Flower ladders in the old places: `flowers` + `high` (a fire on top) in an area; check them with `node tools/ladder.mjs "$PWD"`
 - `areas/fair.js` (three games, three tickets), `areas/train.js` (signals, tunnels, loose wagons), `areas/options.js` (the devs turn the game's settings: speed, picture, controls, zoom, gravity)

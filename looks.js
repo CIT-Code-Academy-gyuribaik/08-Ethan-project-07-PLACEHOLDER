@@ -24,6 +24,7 @@ const LOOK = {
   clockworks: { stars: 50, grow: 'pipes', beams: [0xffb888, .05, 60], near: 'pipes', motes: GOLD },
   unfinished: { stars: 40, grow: 'pipes', beams: [0xd8c8ff, .045, 60] },
   leak: { cloud: 5, stars: 70, grow: 'grass', leaf: 'tone_leaf', mist: 0xb88bc8, near: 'grass' },
+  testroom: { grow: 'none', beams: [0xffffff, .05, 50] },
   lockdown: { machines: true, grow: 'pipes', beams: [0x8ca8ff, .035, 40], near: 'pipes' },
 };
 const N = (/** @type {number} */ v) => Math.round(v);
@@ -117,7 +118,7 @@ function fence(b, def, r) {
 }
 /** what grows on an edge and hangs from it @param {any} b @param {any} def @param {number[]} r @param {string} kind @param {boolean} room @param {any} s */
 function growth(b, def, r, kind, room, s) {
-  if (room && (def.theme === 'sky' || !s)) return; const hurt = (/** @type {number} */ x, /** @type {number} */ y) => [...(def.thorns ?? []), ...(def.glitches ?? [])].some((/** @type {number[]} */ t) => x > t[0] - 8 && x < t[1] + 8 && Math.abs(t[2] - y) < 20);
+  if (def.clean || (room && (def.theme === 'sky' || !s))) return; const hurt = (/** @type {number} */ x, /** @type {number} */ y) => [...(def.thorns ?? []), ...(def.glitches ?? [])].some((/** @type {number[]} */ t) => x > t[0] - 8 && x < t[1] + 8 && Math.abs(t[2] - y) < 20);
   /** @type {number[][]} */ const tops = []; const solid = (/** @type {number} */ x, /** @type {number} */ y) => x >= 0 && y >= 0 && x < s.w && y < s.h && s.solid[y * s.w + x];
   if (room) { for (let y = 8; y < s.h; y += 8) for (let x = 0; x < s.w; x += 8) if (solid(x, y) && !solid(x, y - 1)) tops.push([x, x + 8, y, 0]); } else { for (const g of def.ground) tops.push([g[0], g[1], g[2], 0]); for (const g of def.ledges) tops.push([g[0], g[1], g[2], 1]); }
   for (const [a, z, y, ledge] of tops) {
@@ -156,7 +157,7 @@ export function createLooks(sim, def) {
     /** in the air and close to the camera @param {any} fx */
     front(fx) {
       const t = sim.t, X = cam.x, Y = cam.y;
-      if (L.beams) { const [c, a, lean] = L.beams; for (let i = Math.floor(X / 260) - 1; i < (X + W) / 260 + 1; i++) { if (hash(i, 95) > .62) continue; const x = i * 260 + hash(i, 96) * 90, w = 26 + hash(i, 97) * 44, f = foot(i, x, w, lean), k = a * (.75 + .25 * Math.sin(t * .5 + i * 2)); for (const [q, m] of [[1, 1], [.55, .8]]) { const d = w * (1 - q) / 2; fx.poly([x + d, 0, x + w - d, 0, x + w + (w * .7 + lean - d * .6) * f / 322 - d, f, x + d + (lean + d * .6) * f / 322, f], c, k * m, 4); } } }
+      if (L.beams && !(sim.def?.id === "games" && sim.v?.on)) { const [c, a, lean] = L.beams; for (let i = Math.floor(X / 260) - 1; i < (X + W) / 260 + 1; i++) { if (hash(i, 95) > .62) continue; const x = i * 260 + hash(i, 96) * 90, w = 26 + hash(i, 97) * 44, f = foot(i, x, w, lean), k = a * (.75 + .25 * Math.sin(t * .5 + i * 2)); for (const [q, m] of [[1, 1], [.55, .8]]) { const d = w * (1 - q) / 2; fx.poly([x + d, 0, x + w - d, 0, x + w + (w * .7 + lean - d * .6) * f / 322 - d, f, x + d + (lean + d * .6) * f / 322, f], c, k * m, 4); } } }
       if (L.mist) for (let i = 0; i < 7; i++) { const u = ((i * 163 + t * (5 + i % 3 * 3) - X * .3) % 1000 + 1000) % 1000 - 200, w = 190 + hash(i, 98) * 150, y = 284 + (i * 13) % 26; for (let k = 0; k < 12; k++) { const q = Math.sin((k + .5) / 12 * Math.PI), l = w * (.35 + .65 * q) * (.8 + hash(k, i) * .3); fx.rect(N(X + u + (w - l) / 2 + Math.sin(t * .4 + k * .8 + i) * 9), y + k * 2, N(l), 2, L.mist, .03 + q * .028); } }
       if (L.motes) for (let i = 0; i < 16; i++) { const x = ((hash(i, 99) * 700 + t * (4 + hash(i, 100) * 7) - X * .9) % 700 + 700) % 700 - 30, y = 60 + hash(i, 101) * 250 + Math.sin(t * .7 + i * 1.7) * 9, a = .25 + .35 * Math.sin(t * 1.3 + i * 2.1); if (a > .12) fx.rect(N(X + x), N(Y + y), i % 3 ? 1 : 2, i % 3 ? 1 : 2, L.motes, a); }
       if (L.boughs) { const C = L.boughs, p = X * 1.28;                   // boughs close to the camera, every leaf its own, all in one wind
