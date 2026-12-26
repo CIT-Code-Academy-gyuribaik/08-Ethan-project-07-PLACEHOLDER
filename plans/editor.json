@@ -1,0 +1,193 @@
+{
+ "version": 1,
+ "size": [
+  640,
+  360
+ ],
+ "scene": [
+  960,
+  360
+ ],
+ "start": [
+  0.9375,
+  1
+ ],
+ "seed": 1,
+ "tones": "local",
+ "source": {
+  "kind": "brief"
+ },
+ "palette": {
+  "colors": [
+   131332,
+   394249,
+   788496,
+   1249047,
+   1709598
+  ],
+  "ramps": {
+   "r1": [
+    131332,
+    394249,
+    788496,
+    1249047,
+    1709598
+   ]
+  }
+ },
+ "planes": [
+  {
+   "name": "play",
+   "depth": 0,
+   "value": [
+    6,
+    22
+   ]
+  },
+  {
+   "name": "mid",
+   "depth": 0.5,
+   "value": [
+    20,
+    60
+   ]
+  },
+  {
+   "name": "far",
+   "depth": 1,
+   "value": [
+    20,
+    60
+   ]
+  },
+  {
+   "name": "sky",
+   "depth": 1,
+   "value": [
+    6,
+    22
+   ]
+  }
+ ],
+ "shapes": [
+  {
+   "id": "sky",
+   "plane": "sky",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r1",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 788496
+  },
+  {
+   "id": "g_void",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0,
+     0.94444,
+     1,
+     0.05556
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r1",
+    "body": 2,
+    "cast": "slab"
+   },
+   "tone": 788496
+  },
+  {
+   "id": "tone_edge",
+   "plane": "play",
+   "role": "mass",
+   "shape": {
+    "box": [
+     0.00208,
+     0.98889,
+     0.00208,
+     0.00556
+    ]
+   },
+   "form": {
+    "kind": "flat"
+   },
+   "material": {
+    "ramp": "r1",
+    "body": 2,
+    "cast": "none"
+   },
+   "tone": 788496
+  }
+ ],
+ "light": {
+  "key": {
+   "azimuth": 90,
+   "elevation": 70,
+   "behind": false,
+   "color": 16050392,
+   "intensity": 0.2
+  },
+  "fill": {
+   "near": 0.1,
+   "far": 0.1
+  },
+  "haze": {
+   "color": 788496,
+   "from": 0.1,
+   "to": 0.4
+  },
+  "lamps": [],
+  "mirrors": []
+ },
+ "motion": [],
+ "regions": [
+  {
+   "name": "sky",
+   "box": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "shape": "sky"
+  },
+  {
+   "name": "g_void",
+   "box": [
+    0,
+    0.944,
+    1,
+    0.056
+   ],
+   "shape": "g_void"
+  },
+  {
+   "name": "tone_edge",
+   "box": [
+    0.002,
+    0.989,
+    0.002,
+    0.006
+   ],
+   "shape": "tone_edge"
+  }
+ ]
+}

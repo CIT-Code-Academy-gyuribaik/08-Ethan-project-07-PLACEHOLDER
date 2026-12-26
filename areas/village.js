@@ -97,13 +97,14 @@ export default {
       { x: DUCK, r: 14, label: 'look at the duck', on: () => s.duck && s.day === 2, act: () => sim.talk([['DUCK', '...']]) },
     ];
     s.begin = () => { sim.moved = true; s.step = 'wait'; sim.sound('ui_select'); sim.scene([{ cam: 1640, t: .8 }, { do: () => { sim.tell(['', 'There is a village called Willowmere.']); sim.tell(['', 'By the well stands the very first quest NPC. He never moves.']); } }, { cam: SPOT + 30, t: 5 }, { cam: 'hero', t: 1 }], next); };
+    if (sim.data?.made) s.begin();
   },
   /** @param {any} sim @param {number} x */
   resume(sim) { const s = sim.v; s.day = 2; s.step = 'free'; s.duck = true; s.lit.fill(s.q1); sim.bound = false; if (s.stone) { sim.world.removeSolid(s.stone); s.stone = null; } s.goal(); sim.after2 = null; s.felix = true; },
   /** @param {any} sim @param {number} dt @param {any} A */
   update(sim, dt, A) {
     const s = sim.v; if (s.day === 2) { const f = sim.folk.find((/** @type {any} */ q) => q.name === 'FELIX'); f.gone = true; }
-    if (s.step === 'title') { if (sim.hit('confirm') || sim.hit('interact') || sim.hit('jump') || sim.hit('right') || sim.hit('left') || (sim.demo && sim.t > 1)) s.begin(); return; }
+    if (s.step === 'title') { if (sim.hit('confirm') || sim.hit('interact') || sim.hit('jump') || sim.hit('right') || sim.hit('left') || (sim.demo && sim.t > 1)) { s.step = 'make'; sim.sound('ui_open'); sim.swap('editor', {}, { out: 20, hold: 10, in: 20 }); } return; }
     if (s.stone && s.step === 'greet' && !s.tried && (sim.hit('left') || sim.hit('right') || sim.hit('jump'))) { s.tried = true; sim.hint('You cannot move. You are an NPC. Press E to say your line.'); sim.sound('error'); }
     const d = s.tgo - s.tx, v = 130 * dt; s.tx += Math.abs(d) < v ? d : Math.sign(d) * v; s.tv = Math.abs(d) < v ? 0 : Math.sign(d);
     if (s.step === 'come' && s.tv === 0) { s.step = 'greet'; sim.objective = 'Say your line.'; }

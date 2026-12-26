@@ -24,6 +24,11 @@ Made for about 45 minutes of play (the autopilot, which makes almost no mistakes
 - `areas/` the places, in order: village, fields, twin, fair, train, roofs, sea, mountain, valley, castle, road, clockworks, oldtown, unfinished, grid, desk, leak, options, folders, games, lockdown, testroom, seven. Level layout, people, lines and cutscenes are here
 - `area.js` what every area shares: movement, dialogue, hazards, saving, drawing, the ending
 - `boss.js` the Champion and the Bug · `mirror.js` the last fight · `paper.js` the graph-paper drawings of him · `puzzle.js` the four puzzles
+- `areas/editor.js` the very start: CREATE YOUR CHARACTER in the dark; the devs reset him to the default form and name him NPC_07
+- `diff.js` difficulty: EASY (5 hearts, slower), NORMAL, HARD (faster, extra traps), NIGHTMARE (2 hearts, fastest, no heart drops); title UP/DOWN or pause LEFT/RIGHT
+- `gameover.js` the GAME OVER screen when he runs out of hearts: CONTINUE from the last lamp or go to the TITLE
+- `sprite.js` the hero's own sprite (from a screenshot), used by the character editor, NPC_07's big form and the GAME OVER screen
+- `areas/course.js` THE TEST COURSE between the test room and NPC_07: parkour + three puzzles (ORDER, TIMED DOOR, LIGHTS)
 - `kit.js` the characters and colours
 - `music.js` the songs and the instruments. Hear them all in `dist/music-player.html` (`python3 tools/player.py` rebuilds it)
 - `tools/brief.mjs` rebuilds `plans/` after a level changes (needs the pixelcore skill) · `tools/lines.mjs` checks every line fits its box · `tools/play.sh` lets the autopilot play each area · `tools/fuzz.mjs` mashes random keys · `tools/continue.sh` continues from every save point

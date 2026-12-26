@@ -10,7 +10,9 @@ import { font, FONT_UI, FONT_BOLD, scaleFont } from './engine/pixelcore.js';
 import { hash, MAG, CYAN, WHITE, INK, GOLD, STEEL, R_DARK, ASH, OCHRE, ST } from './kit.js';
 import { fixer, drawRuns } from './robot.js';
 const TEXT = scaleFont(FONT_UI, 2); void FONT_UI; void FONT_BOLD;
-export const HEARTS = 3;
+import { lv } from './diff.js';
+/** his hearts: 3 on NORMAL, more or fewer by difficulty (diff.js) */
+export const hearts = () => lv().hearts;
 const HP = /** @type {Record<string, number>} */ ({ crawl: 2, fly: 1, spit: 3, fix: 18 }), TALL = /** @type {Record<string, number>} */ ({ crawl: 15, fly: 16, spit: 30, fix: 40 }), WIDE = /** @type {Record<string, number>} */ ({ crawl: 10, fly: 11, spit: 8, fix: 17 });
 const WIRE = /** @type {Record<string, number>} */ ({ pink: MAG, blue: CYAN, gold: GOLD, white: WHITE });
 const FRAGILE = new Set(['mob', 'shot', 'glitch', 'thorns', 'shock', 'deleted', 'crushed']);      // costs a heart; the rest is the end of him
@@ -20,7 +22,7 @@ export function createFight(sim, def, RUN) {
   /** @param {any[]} q */
   const mob = ([k, x, y, r = 60], arena = -1) => ({ k, x, y, hx: x, hy: y, r, hp: HP[k], f: 0, s: 'wait', t: .6 + (n++ % 3) * .4, vx: 0, vy: 0, d: -1, flash: 0, arena, dead: false, n: 0, called: false });
   const F = {
-    hp: HEARTS, t: 0, cool: 0, dir: 'side', face: 1, seen: /** @type {Set<any>} */ (new Set()), mobs: /** @type {any[]} */ ([]), shots: /** @type {any[]} */ ([]), waves: /** @type {any[]} */ ([]), bits: /** @type {any[]} */ ([]),
+    hp: hearts(), t: 0, cool: 0, dir: 'side', face: 1, seen: /** @type {Set<any>} */ (new Set()), mobs: /** @type {any[]} */ ([]), shots: /** @type {any[]} */ ([]), waves: /** @type {any[]} */ ([]), bits: /** @type {any[]} */ ([]),
     cuts: (def.cuts ?? []).map((/** @type {any} */ c) => ({ ...c, left: c.n ?? 1, shake: 0, gone: false, wall: null })), arena: -1, wave: 0, won: new Set(), walls: /** @type {any[]} */ ([]), kills: 0,
     armed() { return RUN.powers.has('cutter'); },
     start(/** @type {number} */ from) { for (const c of F.cuts) { if (c.x < from - 8) F.sever(c, true); else if (c.kind === 'shutter') { c.drop = 0; c.on = false; } else if (c.kind === 'sheet' || c.kind === 'tear') c.wall = sim.world.addSolid(c.x, 0, c.w, c.y + c.h); } (def.arenas ?? []).forEach((/** @type {any} */ a, /** @type {number} */ i) => { if (a.x1 < from) F.won.add(i); }); F.fill(from); },
@@ -35,7 +37,7 @@ export function createFight(sim, def, RUN) {
       if (!def.hearts || !FRAGILE.has(why)) return false; if (F.hp <= 1) { F.hp = 0; return false; }
       F.hp--; sim.safe = 1.3; sim.sound('hurt'); sim.cam.addTrauma(.45); const near = F.mobs.filter((m) => !m.dead).sort((a, b) => Math.abs(a.x - sim.ctl.anim.x) - Math.abs(b.x - sim.ctl.anim.x))[0], d = near && Math.abs(near.x - sim.ctl.anim.x) < 60 ? Math.sign(sim.ctl.anim.x - near.x) || 1 : -sim.ctl.facing || -1;
       sim.ctl.vx = d * 170; sim.ctl.vy = Math.min(sim.ctl.vy, why === 'thorns' ? -250 : -170); sim.moves.dash = 0; return true; },
-    heal() { F.hp = HEARTS; },
+    heal() { F.hp = hearts(); },
     respawn() { F.heal(); for (const c of F.cuts) if (c.kind === 'shutter') { if (c.wall) sim.world.removeSolid(c.wall); c.wall = null; c.drop = 0; c.on = false; c.gone = false; c.left = c.n; } F.t = 0; F.shots = []; F.waves = []; F.shut(); F.arena = -1; F.fill(sim.ctl.anim.x); },
     shut() { for (const w of F.walls) sim.world.removeSolid(w); F.walls = []; },
     /** @param {number} i */
@@ -43,12 +45,13 @@ export function createFight(sim, def, RUN) {
     /** @param {any} m @param {number} d @param {number} k */
     hit(m, d, k) {
       m.hp -= 1; m.flash = .14; sim.sound('hit', { pitch: 1 + k * .1 }); sim.cam.addTrauma(m.k === 'fix' ? .12 : .18); F.dust(m.x, m.y - TALL[m.k] / 2, 5, MAG, CYAN); if (m.k !== 'fix' && m.k !== 'spit') { m.x += d * 14; m.kx = d * 90; }
-      if (m.hp <= 0) { m.dead = true; F.kills++; if (m.heart && F.hp < HEARTS) { F.hp++; sim.sound('pickup'); F.dust(sim.ctl.anim.x, sim.ctl.anim.y - 20, 8, 0xff5a6a); } sim.sound('explosion', { pitch: m.k === 'fix' ? .7 : 1.3 }); sim.cam.addTrauma(m.k === 'fix' ? 1 : .3); F.dust(m.x, m.y - TALL[m.k] / 2, m.k === 'fix' ? 60 : 18, MAG, CYAN); } },
+      if (m.hp <= 0) { m.dead = true; F.kills++; if (m.heart && lv().drops && F.hp < hearts()) { F.hp++; sim.sound('pickup'); F.dust(sim.ctl.anim.x, sim.ctl.anim.y - 20, 8, 0xff5a6a); } sim.sound('explosion', { pitch: m.k === 'fix' ? .7 : 1.3 }); sim.cam.addTrauma(m.k === 'fix' ? 1 : .3); F.dust(m.x, m.y - TALL[m.k] / 2, m.k === 'fix' ? 60 : 18, MAG, CYAN); } },
     /** where the blade is now [x0, y0, x1, y1] @param {any} A */
     blade(A) { return F.dir === 'up' ? [A.x - 18, A.y - 66, A.x + 18, A.y - 14] : F.dir === 'down' ? [A.x - 16, A.y - 6, A.x + 16, A.y + 26] : F.face > 0 ? [A.x - 4, A.y - 34, A.x + 38, A.y + 1] : [A.x - 38, A.y - 34, A.x + 4, A.y + 1]; },
     /** @param {number} dt @param {any} A @param {any} input */
-    update(dt, A, input) {
-      F.cool = Math.max(0, F.cool - dt); if (F.t > 0) F.t--;
+    update(dt0, A, input) {
+      const dt = dt0 * lv().speed;       // enemies, shots and waves go faster or slower with the difficulty; his own swing does not
+      F.cool = Math.max(0, F.cool - dt0); if (F.t > 0) F.t--;
       if (F.armed() && F.cool <= 0 && sim.ctl.anim.state !== 'climb' && input.pressed('cut')) { F.t = 10; F.cool = .28; F.face = sim.ctl.facing || 1; F.dir = input.down('up') ? 'up' : input.down('down') && !A.grounded ? 'down' : 'side'; F.seen.clear(); sim.sound('whoosh', { pitch: 1.4, gain: .5 }); }
       const K = F.t > 2 ? F.blade(A) : null, inB = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ c, /** @type {number} */ d) => !!K && a < K[2] && c > K[0] && b < K[3] && d > K[1];
       const pogo = () => { if (F.dir === 'down') { sim.ctl.vy = -300; sim.ctl.body.rising = true; sim.moves.spent = sim.moves.twice = false; } };
@@ -160,7 +163,7 @@ export function createFight(sim, def, RUN) {
     },
     /** @param {any} ui @param {any} u */
     hud(ui, u) {
-      if (def.hearts && !sim.cine && !sim.done) for (let i = 0; i < HEARTS; i++) { const x = (sim.objective ? 18 + Math.max(font.measure(sim.objective, TEXT) + 20, 60) : 12) + i * 24, y = 12, k = i < F.hp ? (F.hp === 1 && sim.tick % 40 < 20 ? WHITE : 0xff5a6a) : R_DARK[2]; for (const [a, b, w, h] of [[0, 0, 8, 10], [10, 0, 8, 10], [8, 3, 2, 10], [2, 10, 14, 3], [5, 13, 8, 2], [7, 15, 4, 2]]) ui.rect(x + a - 1, y + b - 1, w + 2, h + 2, INK, 1); for (const [a, b, w, h] of [[0, 1, 8, 8], [1, 0, 6, 1], [10, 1, 8, 8], [11, 0, 6, 1], [8, 3, 2, 10], [2, 9, 14, 3], [5, 12, 8, 2], [7, 14, 4, 2]]) ui.rect(x + a, y + b, w, h, k, 1); }
+      if (def.hearts && !sim.cine && !sim.done) for (let i = 0; i < hearts(); i++) { const x = (sim.objective ? 18 + Math.max(font.measure(sim.objective, TEXT) + 20, 60) : 12) + i * 24, y = 12, k = i < F.hp ? (F.hp === 1 && sim.tick % 40 < 20 ? WHITE : 0xff5a6a) : R_DARK[2]; for (const [a, b, w, h] of [[0, 0, 8, 10], [10, 0, 8, 10], [8, 3, 2, 10], [2, 10, 14, 3], [5, 13, 8, 2], [7, 15, 4, 2]]) ui.rect(x + a - 1, y + b - 1, w + 2, h + 2, INK, 1); for (const [a, b, w, h] of [[0, 1, 8, 8], [1, 0, 6, 1], [10, 1, 8, 8], [11, 0, 6, 1], [8, 3, 2, 10], [2, 9, 14, 3], [5, 12, 8, 2], [7, 14, 4, 2]]) ui.rect(x + a, y + b, w, h, k, 1); }
       const m = F.mobs.find((q) => q.k === 'fix'); if (m) { u.text(def.arenas[m.arena]?.name ?? '', 320, 8, GOLD); ui.rect(200, 28, 240, 9, INK, 1); ui.rect(201, 29, Math.round(238 * m.hp / HP.fix), 7, MAG, 1); }
     },
   };

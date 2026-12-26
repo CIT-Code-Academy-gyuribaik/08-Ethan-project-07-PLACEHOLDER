@@ -6,7 +6,7 @@ await import('../main.js'); const { live, AREAS, RUN } = await import('../area.j
 const S = () => live.sim, st = () => px.state(); let bad = 0, n = 0; const ok = (c, t) => { n++; if (!c) { bad++; console.log('FAIL', t, JSON.stringify({ a: st().area, x: st().x, y: st().y, d: st().deaths })); } };
 let D = 0; const step = async (k) => { for (let i = 0; i < k; i++) { px.step(1); if (st().deaths > D) { D = st().deaths; console.log('died', st().area, st().x, st().y, S().why); } if (i % 12 === 0) await new Promise((r) => setTimeout(r, 1)); } };
 const to = async (a, d = {}) => { px.app.switchTo(a, { bag: RUN.bags[a], ...d }); await step(60); }, tap = async (k, w = 3) => { px.input.hold(k); await step(w); px.input.release(k); await step(2); };
-const all = Object.keys(AREAS); for (const a of all) RUN.seen.add(a); for (const p of ['flute', 'grip', 'dash', 'wings']) RUN.powers.add(p); for (const r of Object.keys(ROOMS)) RUN.ways.add(r + ':veil');
+const all = Object.keys(AREAS).filter((a) => !AREAS[a].def.nosave); for (const a of all) RUN.seen.add(a); for (const p of ['flute', 'grip', 'dash', 'wings']) RUN.powers.add(p); for (const r of Object.keys(ROOMS)) RUN.ways.add(r + ':veil');
 RUN.bags.village = { items: [], q1: true, q2: true, out: true }; RUN.bags.sea = { items: [], free: true }; RUN.bags.oldtown = { items: [], met: true, bye: 1 }; RUN.far.oldtown = 5570; RUN.far.road = 6100; RUN.far.sea = 5560;
 for (const id of all) for (const d of doorsOf(id)) {
   await to(id, { x: d.x, y: d.y, day: 2 }); ok(st().area === id && Math.abs(st().y - d.y) < 4 && S().dead <= 0, `stands at the door of ${id} to ${d.to.area}`);

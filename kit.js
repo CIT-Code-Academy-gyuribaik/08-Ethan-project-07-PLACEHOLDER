@@ -54,7 +54,8 @@ export const PEOPLE = {
   keeper: person('keeper', { top: STEEL, legs: STEEL, skin: STEEL, hair: ASH, H: 28, hem: 0.2, face: false }),
   real: person('real', { top: GILT, legs: STEEL, hair: OCHRE, H: 30, build: 1.15 }),
   dummy: person('dummy', { top: GILT, legs: GILT, skin: GILT, hair: GILT, face: false }),
-  seven: person('seven', { top: VIOLET, legs: LEGS, hair: OCHRE, hem: 0.1 }),      // NPC_07 v31: the real character the devs made to replace him
+  seven: person('seven', { top: VIOLET, legs: LEGS, hair: OCHRE, hem: 0.1 }),
+  big7: person('big7', { top: VIOLET, legs: LEGS, hair: OCHRE, hem: 0.1, H: 78, build: 1.15 }),      // NPC_07 after he scales himself to 300% with the devs' cursor      // NPC_07 v31: the real character the devs made to replace him
   wood: person('wood', { top: SCARF, legs: LEGS, hair: LEGS, H: 29, build: 1.3 }),
 };
 export const DOG = createQuadruped({ L: 16, coat: OCHRE, belly: ASH.slice(1), outline: INK, ears: 'flop', earLen: 1.1, headSize: 0.27, neck: 0.05, snout: 0.75, girth: 0.44, legs: 0.36, tailLen: 0.42, tailW: 0.11, z: Z.ACTOR, name: 'pixel' });

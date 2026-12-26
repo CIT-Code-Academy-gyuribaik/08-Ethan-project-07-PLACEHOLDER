@@ -25,6 +25,7 @@ const LOOK = {
   unfinished: { stars: 40, grow: 'pipes', beams: [0xd8c8ff, .045, 60] },
   leak: { cloud: 5, stars: 70, grow: 'grass', leaf: 'tone_leaf', mist: 0xb88bc8, near: 'grass' },
   testroom: { grow: 'none', beams: [0xffffff, .05, 50] },
+  course: { grow: 'none', beams: [0xffffff, .05, 50] },
   seven: { grow: 'none', beams: [0xffffff, .05, 50] },
   lockdown: { machines: true, grow: 'pipes', beams: [0x8ca8ff, .035, 40], near: 'pipes' },
 };

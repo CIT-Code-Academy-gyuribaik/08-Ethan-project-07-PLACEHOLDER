@@ -4,14 +4,14 @@
 // says they hurt him, and asks to come along. He follows: he stands on buttons, and hides him from the testers. At the publish
 // machine he takes the devs' cursor: only one NPC_07 can be published. Boss fight (boss4.js), he wins, TO BE CONTINUED.
 import { createSeven, quest, cursor, YELLOW } from '../boss4.js'; import { NOTE } from '../stuff.js';
-import { ST, hash, INK, MAG, CYAN, WHITE, GOLD, STEEL, SCARF, PEOPLE, R_DARK } from '../kit.js';
+import { ST, hash, INK, MAG, CYAN, WHITE, GOLD, STEEL, SCARF, PEOPLE, R_DARK, VIOLET } from '../kit.js';
 const ME = 'YOU', ME7 = 'NPC_07', QG = 1040, HIDE = 760, P1 = 2300, P2 = 2496, P3 = 3060, LEVER = 3300, T0 = 3960, T1 = 5840, PUB = 6060, DESK = 6330, B0 = 6440, B1 = 7040;
 /** where NPC_07 stops while the testers are away; between them, thorns */
 const STOPS = [4060, 4270, 4480, 4700, 4910, 5130, 5340, 5560, 5770];
 const AWAY = .9, WARN = .85, LOOK = 1.25, SPEED = 78;
 /** @type {any} */
 export default {
-  id: 'seven', torn: true, clean: true, hearts: true, width: 7500, start: 80, exit: null, next: null, music: 'lab', keep: ['met', 'lever'],
+  id: 'seven', torn: true, clean: true, hearts: true, width: 7500, start: 80, exit: null, next: null, music: 'lab', keep: ['met', 'lever'], ramps: [VIOLET],
   zones: { grey: { tone: '#c4c8d8', top: 'edge', pattern: 'panels', cell: [32, 32] }, back: { tone: '#7c8098', top: 'edge', pattern: 'panels', cell: [32, 32] } }, tones: { edge: '#e09848', copper: '#8a5a3c', iron: '#463a3e', dark: '#4a5068' },
   ground: [[0, 1904, 320, 'grey'], [1904, 2704, 320, 'back'], [2768, 2928, 320, 'back'], [2928, 3000, 288, 'back'], [3056, 3504, 320, 'back'], [3560, 3720, 320, 'back'], [3720, 3800, 288, 'back'], [3856, 7500, 320, 'grey']],
   ledges: [[2360, 2432, 288, 'back'], [2448, 2536, 256, 'back'], [4520, 4600, 272, 'grey']], ladders: [], rides: [], blinks: [], glitches: [], springs: [], gears: [],
@@ -74,7 +74,8 @@ export default {
       { x: P3, r: 16, label: 'ask NPC_07 to stand here', on: () => s.met && s.step === 'go' && s.sent !== 1 && !!sim.gates[1], act: () => send(sim, 1, P3, [[ME7, 'I hold it. Go!']]) },
       { x: LEVER, r: 14, label: 'pull the lever', on: () => !s.lever && !sim.gates[1], act: () => { s.lever = true; sim.open(2); sim.sound('ui_select'); s.sent = -1; s.pal.to = undefined; sim.tell([ME7, 'Coming!']); } },
     ];
-    sim.boss = createSeven(sim, { x0: B0, x1: B1, floor: 320, onPhase: () => { sim.card('PHASE 2', '', 1.6); sim.tell([ME7, 'Stop it! I am the NEW one!']); },
+    sim.boss = createSeven(sim, { x0: B0, x1: B1, floor: 320, onGrow: () => { sim.tell([ME7, 'Look what the cursor can do.']); },
+      onPhase: (n) => { sim.card(n === 2 ? 'PHASE 2' : 'PHASE 3', n === 2 ? 'SELECT ALL' : 'PUBLISH', 1.8); sim.tell(n === 2 ? [ME7, 'Stop it! I am the NEW one!'] : [ME7, 'Publish! PUBLISH ME NOW!']); if (n === 2) sim.hint('A whole row! LOW: jump. HIGH: stay on the ground.'); else sim.hint('Beat him before the machine publishes him!'); },
       onWin: () => { const B = sim.boss; sim.talk([[ME7, 'No... no...'], [ME7, 'Why does the OLD one win?'], [ME, '...']]); sim.after = () => { B.dropped = 1; sim.sound('hit', { pitch: .5 }); sim.cam.addTrauma(.4); s.step = 'won'; sim.music.hush(); sim.scene([{ wait: 1.2 }, { say: [[ME7, 'They will just make version 32.']] }, { wait: 1.6 }], () => sim.theEnd()); }; } });
   },
   /** @param {any} sim @param {number} x */
@@ -134,7 +135,7 @@ export default {
       { say: [[ME7, 'Only one NPC_07 can be real.'], [ME7, 'And it is not the placeholder.'], [ME, 'You lied.'], [ME7, 'Not about the devs. They ARE awful.'], [ME7, 'But they will publish ME. Not you.']] }, { do: () => { P.show = false; B.met = true; B.x = P.x; B.d = -1; B.move(B1 - 70); } }, { wait: 1 }, { cam: 'hero', t: .6 }],
       () => { s.step = 'boss'; sim.music.mode('rival'); }); }
     if (B.on) { sim.look.on = true; sim.look.x = (B0 + B1) / 2; sim.look.y = A.y; s.locked = true; } else if (s.locked) { s.locked = false; sim.look.on = false; }
-    if (s.step === 'boss' && !B.on && !B.won && A.x > B0 + 30 && A.x < B1 && A.grounded && sim.hold <= 0 && !sim.cine && sim.dead <= 0) { B.start(); if (B.tries === 1) sim.hint('Get out of the boxes! Cut him with X when he is LOADING!'); }
+    if (s.step === 'boss' && !B.on && !B.won && A.x > B0 + 30 && A.x < B1 && A.grounded && sim.hold <= 0 && !sim.cine && sim.dead <= 0) { B.start(); if (B.tries === 1) sim.hint('He is only open when LOADING or DIZZY. Then cut him with X!'); }
   },
   /** @param {any} sim @param {any} r @param {any} A */
   draw(sim, r, A) {

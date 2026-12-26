@@ -121,3 +121,25 @@
 - Ledges in the backstage are 32 px apart: he jumps 43 px and cannot jump up through a ledge.
 - Autopilot: about 6 minutes for this part, 2 deaths (both in the boss). All three save points continue to the end.
 - Bug pass (user: "a lot of bugs"): boss arena is now 600 px (fits the screen) and the camera locks on it; the cursor drags him in even before the fight; touching NPC_07 never hurts; crates come out of the far wall; slower boxes, fewer marks. Testers really stop and look now; the safe spot behind him is wider; a door closes the test area until it is over. A lamp and OLD SMILE were over pits. Random keys in every place, every save point and every door: clean (options 2350/3030/3990 are the old autopilot-only failures).
+
+## 2026-12-26: NPC_07 as a real (final) boss (user: "too easy and simple and looks like a normal guy walking around")
+- The user says NPC_07 will probably be the final boss (may still change).
+- He scales himself to 300% with the cursor (`PEOPLE.big7`, the hero's biped at H 78), floats, wears the selection frame with eight handles, a giant cursor, a big quest mark and a rising aura in the colour of the phase.
+- Only open while LOADING (2 hits) or DIZZY after a slam (1 hit); any other cut says BLOCKED. 21 hits, 7 per phase. A new phase gives one heart back, not all.
+- Phase 1: delete box, slam with a tracking shadow and two shockwaves, CTRL+V clones of old versions (one cut each), falling marks. Phase 2 SELECT ALL: low row (jump) or high row (stay down), two boxes. Phase 3 PUBLISH: a 60 s countdown (at 0 the hero is deleted and the phase starts again), box + marks together, three clones. Attacks overlap.
+
+## 2026-12-26: the editor at the very start (user's idea, inspired by an opening where you make a vessel that gets thrown away)
+- First version was a menu screen with a drawn doll: the user said it looked bad and was boring. Remade as its own scene (areas/editor.js, nosave, not on the map):
+- RETRO (user asked "make it retro and more pixelized"): drawn on the UI layer as the hero's own in-game sprite (18x26, read from the user's screenshot, mirrored to face right; hair/shirt/scarf recolourable) at 6x6 px per pixel, old-console palette, dithered spotlight, scanlines. Dark void, one spotlight, the figure floating in it, blank grey at first. CREATE YOUR CHARACTER: three quick choices (hair, clothes, something special: scarf/cape/crown/sword/wings), each pops onto him. THIS IS YOU. Then the devs' cursor slides in ("wait. that is the quest npc."), a selection box closes on him, the special thing falls and breaks, clothes and hair drain back to the default, NPC_07 is stamped under him, "npcs do not choose. lights off." Then the old village opening.
+- Our own scene and devs; nothing taken from the game that inspired it. The hero says nothing.
+- If the player picks the default form themselves (brown/teal/scarf), the devs notice ('he picked it HIMSELF?'), reset it anyway and stamp it: 'nothing changed.' / 'good. now it is OUR choice.' Even the right choice is not his.
+
+## 2026-12-26: NPC_07's big form = the hero's own sprite (user picked option 1)
+- sprite.js holds the hero's sprite (from the user's screenshot); the editor and the boss both draw it. The boss, at SCALE 300%, is that sprite in NPC_07's colours (ochre hair, violet coat, no scarf), every pixel 3 x 3: a copy of the hero made by the devs. Two-frame bob, blink, leans when LOADING/DIZZY/ANGRY, flashes white when hit. Small NPC_07 is unchanged.
+- The seven area had no VIOLET in its palette, which is why his coat always came out pink: added ramps: [VIOLET].
+
+## 2026-12-26: GAME OVER, difficulty, THE TEST COURSE (user)
+- GAME OVER (gameover.js): any full death in a place with hearts (hearts gone, or a fall). Black-block diagonal wipe, GAME OVER drops in letter by letter, the hero's sprite in grey flickers, a dev types a comment ('he died. reload him.'), CONTINUE (last lamp) / TITLE (save kept). R (restart) does not show it. The autopilot continues by itself. Test switch: ?die=N.
+- Difficulty (diff.js): EASY 5 hearts / x0.8 speed, NORMAL 3 / x1, HARD 3 / x1.2 + extra thorns and enemies, NIGHTMARE 2 / x1.4, no heart drops. Speed = enemies, shots, waves, bosses (not his own swing). Nothing kills in one hit, even on NIGHTMARE (standing rule). Kept apart from the save. Tests: ?level=0..3.
+- THE TEST COURSE (areas/course.js) between testroom and seven: blinking bridge, crushers, ORDER puzzle (3-6 colours by level), moving platforms over a pit with an island, TIMED DOOR (10/8/7/6 s; the lever can be pulled again; the door never shuts on him), LIGHTS puzzle (4 lights, 5 on HARD+; always solvable), last bridge, exit to seven. Two lamps, two fires. Only a short dev line at the start and signs: no new story.
+- The seven area finally has VIOLET in its palette (NPC_07 was pink before). sim.close(i) brings a gate back.
