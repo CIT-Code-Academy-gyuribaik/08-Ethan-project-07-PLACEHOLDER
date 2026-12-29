@@ -1,6 +1,8 @@
 // @ts-check
+/** the desktop app (desktop/main.cjs) opens the game with ?release=1: no test panel there */
+const RELEASE = new URLSearchParams(location.search).get('release') === '1';
 // The testing panel (T): go anywhere, take any move, skip to a boss. While it has been used the real save is left alone.
-import { AREAS, RUN, live } from './area.js'; import { ROOMS, POWERS, WAYS } from './world.js'; import { W, H } from './kit.js'; void W; void H;
+import { AREAS, RUN, live } from './area.js'; import { ROOMS, POWERS, WAYS } from './world.js'; import { W, H } from './kit.js'; import { lv, stepLevel } from './diff.js'; void W; void H;
 const STORY = [['village', 'Willowmere'], ['fields', 'The fields'], ['twin', 'Ashbrook'], ['fair', 'The fair'], ['train', 'The night train'], ['roofs', 'The rooftops'], ['sea', 'The sea'], ['mountain', 'The mountain'], ['valley', 'The flower valley'], ['castle', 'The castle'], ['road', 'The old road'], ['clockworks', 'Under the road'], ['oldtown', 'First village'], ['unfinished', 'The grey place'], ['grid', 'The white grid'], ['desk', 'The paper'], ['leak', 'The torn world'], ['options', 'The settings'], ['folders', 'Between the folders'], ['games', 'The wrong games'], ['lockdown', 'Machine room'], ['testroom', 'The test room'], ['course', 'The test course'], ['seven', 'The new quest giver']];
 /** [name, area, x] */
 const FIGHTS = [['Fair games', 'fair', 380], ['Train signals', 'train', 700], ['Train tunnels', 'train', 2400], ['Loose wagons', 'train', 3520], ['Fast', 'options', 340], ['Upside down', 'options', 1440], ['Swapped keys', 'options', 2350], ['Zoomed in', 'options', 3040], ['Gravity', 'options', 3990], ['The Champion', 'sea', 4600], ['Flower chain', 'mountain', 1380], ['Strong wind', 'mountain', 2030], ['Avalanche', 'mountain', 3270], ['The Snow Giant', 'mountain', 4860], ['The guards', 'castle', 850], ['Burning towers', 'castle', 3660], ['The Dragon', 'castle', 4700], ['Dragon ride', 'castle', 5480], ['Star Zapper', 'games', 740], ['Floppy Bat', 'games', 1440], ['Block Drop', 'games', 2240], ['Dance Machine', 'games', 2880], ['The Bug', 'road', 5600], ['The drawing', 'grid', 2810], ['The pull (NO)', 'road', 2640], ['The chase', 'unfinished', 2416], ['The big cut', 'desk', 4120], ['First mobs', 'leak', 200], ['The Fix', 'lockdown', 3060], ['Last chase', 'lockdown', 4790], ['The Bug eats', 'lockdown', 6500], ['The escape', 'lockdown', 6630], ['Changing rules', 'testroom', 860], ['Testers', 'testroom', 5500], ['BOSS_NEW', 'testroom', 7650], ['Hide behind NPC_07', 'seven', 3880], ['NPC_07', 'seven', 5980]];
@@ -32,8 +34,13 @@ export function createPanel(app) {
     m('Whole map', () => { RUN.test = true; for (const k of Object.keys(AREAS)) if (k !== 'grid') RUN.seen.add(k); WAYS.forEach((_, i) => RUN.ways.add(String(i))); draw(); });
     const f = row('Bosses and big moments'); for (const [n, a, x] of FIGHTS) f(String(n), () => go(String(a), Number(x)));
     const s = row('The story (small numbers: its save points)'); for (const [k, n] of STORY) { s(n, () => go(k), k === here ? 'here' : ''); AREAS[k].def.checks.forEach((/** @type {number} */ x, /** @type {number} */ i) => s(String(i + 1), () => go(k, x), 'sub')); }
+    const sec = row('Secrets (optional)');
+    sec('Old town: the secret wall', () => { RUN.test = true; RUN.started = true; if (live.sim) live.sim.leaving = true; show(false); RUN.bags.oldtown = { items: [], met: true, bye: 1 }; RUN.far.oldtown = 5380; app.switchTo('oldtown', { x: 5380, y: 320, day: 2, bag: RUN.bags.oldtown }); });
+    sec('The server room (take Pixel)', () => go('server'));
+    sec('Has Pixel', () => { RUN.test = true; RUN.pixel = !RUN.pixel; draw(); }, RUN.pixel ? 'yes' : '');
+    sec(`Difficulty: ${lv().name}`, () => { stepLevel(1); draw(); });
     const r = row('Hidden rooms'); for (const [k, q] of Object.entries(ROOMS)) r(q.name, () => go(k), k === here ? 'here' : '');
     const e = row('More'); e('Back to the title', () => location.reload());
   }
-  addEventListener('keydown', (e) => { if (e.code === 'KeyT' && !e.repeat && !e.metaKey && !e.ctrlKey) { e.preventDefault(); show(!RUN.panel); } else if (e.code === 'Escape' && RUN.panel) { e.stopPropagation(); show(false); } else if (RUN.panel) e.stopImmediatePropagation(); }, true);
+  addEventListener('keydown', (e) => { if (RELEASE) return; if (e.code === 'KeyT' && !e.repeat && !e.metaKey && !e.ctrlKey) { e.preventDefault(); show(!RUN.panel); } else if (e.code === 'Escape' && RUN.panel) { e.stopPropagation(); show(false); } else if (RUN.panel) e.stopImmediatePropagation(); }, true);
 }

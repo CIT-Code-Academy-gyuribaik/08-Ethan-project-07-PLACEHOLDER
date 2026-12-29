@@ -101,8 +101,9 @@ export async function renderSong(mode, seconds) {
 /** The game's music. Each place has its own song; songs cross over; hush() stops it for a moment that should be quiet. */
 export function createMusic() {
   /** @type {AudioContext | null} */ let ctx = null; /** @type {any} */ let out = null, /** @type {any} */ stage = null, /** @type {any} */ hand = null;
-  let on = true, quiet = false, next = 0, i = 0, mode = 'village';
-  const level = () => { if (out && ctx) out.gain.setTargetAtTime(on && !quiet ? .75 : 0, ctx.currentTime, quiet ? .12 : .4); };
+  let on = true, quiet = false, next = 0, i = 0, mode = 'village', vol = 1;
+  try { const v = Number(localStorage.getItem('placeholder-music-vol')); if (localStorage.getItem('placeholder-music-vol') !== null && v >= 0 && v <= 1) vol = v; } catch { /* no storage */ }
+  const level = () => { if (out && ctx) out.gain.setTargetAtTime(on && !quiet ? .75 * vol : 0, ctx.currentTime, quiet ? .12 : .4); };
   const enter = (wait = 0) => {
     if (!ctx) return; const old = stage, c = ctx; if (old) { old.out.gain.setTargetAtTime(0, c.currentTime, .25); setTimeout(() => old.end(), 2500); }
     stage = createStage(c, out, SONGS[mode].d); i = 0; next = c.currentTime + .08 + wait;
@@ -113,6 +114,8 @@ export function createMusic() {
       ctx = new AudioContext(); const squeeze = ctx.createDynamicsCompressor(); squeeze.threshold.value = -14; squeeze.ratio.value = 3; squeeze.connect(ctx.destination); out = ctx.createGain(); out.gain.value = 0; out.connect(squeeze); const g = ctx.createGain(); g.gain.value = .8; g.connect(squeeze); hand = createStage(ctx, g, .16); enter(); level();
     },
     toggle() { on = !on; level(); },
+    /** the settings menu: 0..1, saved */ get vol() { return vol; },
+    /** @param {number} v */ setVol(v) { vol = Math.min(1, Math.max(0, Math.round(v * 10) / 10)); if (vol > 0) on = true; level(); try { localStorage.setItem('placeholder-music-vol', String(vol)); } catch { /* no storage */ } },
     /** his own flute, in the key of the song that plays now @param {number[]} tune scale steps @param {number} d seconds a note */
     flute(tune, d) { if (ctx && hand) tune.forEach((n, k) => hand.band('flute', pitch(SONGS[mode], n) + 12, ctx.currentTime + .01 + k * d, d * (k === tune.length - 1 ? 2.6 : 1), .2)); },
     /** @param {boolean} [q] */ hush(q = true) { quiet = q; level(); },

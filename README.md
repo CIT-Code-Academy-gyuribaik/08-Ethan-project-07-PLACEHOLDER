@@ -29,6 +29,7 @@ Made for about 45 minutes of play (the autopilot, which makes almost no mistakes
 - `gameover.js` the GAME OVER screen when he runs out of hearts: CONTINUE from the last lamp or go to the TITLE
 - `sprite.js` the hero's own sprite (from a screenshot), used by the character editor, NPC_07's big form and the GAME OVER screen
 - `areas/course.js` THE TEST COURSE between the test room and NPC_07: parkour + three puzzles (ORDER, TIMED DOOR, LIGHTS)
+- `server.js` OPTIONAL: a HIDDEN room (world.js ROOMS.server) behind a wall of the old town at x 5420, past where Pixel stays (no door drawn, one green light blinks; E only right on the spot). Set its version to 0.6.23 and Pixel comes with him everywhere (RUN.pixel, saved; for the "happy ending?" ending). Clues in THE WRONG GAMES: STAR ZAPPER 3 'v?.?.23' under the planet, FLOPPY BAT 'v?.6.??' on pipe 6, BLOCK DROP 'v0.?.??' on block 7, DANCE MACHINE 'NOW PLAYING: PIXEL'S SONG'
 - `kit.js` the characters and colours
 - `music.js` the songs and the instruments. Hear them all in `dist/music-player.html` (`python3 tools/player.py` rebuilds it)
 - `tools/brief.mjs` rebuilds `plans/` after a level changes (needs the pixelcore skill) · `tools/lines.mjs` checks every line fits its box · `tools/play.sh` lets the autopilot play each area · `tools/fuzz.mjs` mashes random keys · `tools/continue.sh` continues from every save point
@@ -53,3 +54,15 @@ Testing: `?demo=1` plays by itself, `?at=clockworks` starts in an area, `&from=4
 - `areas/mountain.js` (ice, flower chasm, wind, avalanche, the Snow Giant), `areas/castle.js` (sleepy guards, burning towers, the Dragon, the ride), `areas/games.js` (four wrong games). The giant and the dragon are in `boss2.js` (their looks: `giant.js`, `dragon.js`; the Bug's: `bug.js`; things, fire and effects: `props.js`; every small creature: `critters.js`)
 - Flower ladders in the old places: `flowers` + `high` (a fire on top) in an area; check them with `node tools/ladder.mjs "$PWD"`
 - `areas/fair.js` (three games, three tickets), `areas/train.js` (signals, tunnels, loose wagons), `areas/options.js` (the devs turn the game's settings: speed, picture, controls, zoom, gravity)
+
+## Desktop app (for Steam)
+`desktop/` wraps the one-file game in Electron. The game itself is not changed.
+- `cd desktop && npm start`: copy the newest `dist/placeholder.html` in and run it.
+- `npm run pack:mac` / `npm run pack:win`: build `desktop/out/PLACEHOLDER-darwin-arm64/PLACEHOLDER.app` and `desktop/out/PLACEHOLDER-win32-x64/PLACEHOLDER.exe`.
+- The app opens the game with `?release=1`: no test panel (T), and QUIT GAME in the pause settings. Icon: `node tools/icon.mjs` makes `desktop/icon/` (the hero's sprite); the .icns comes from it with sips + iconutil.
+- Always rebuild `dist/` first. F11 or Alt+Enter: full screen. `out/`, `node_modules/` and `game.html` are not committed.
+
+## Settings and controllers
+- Pause (P) has a settings list on the right: DIFFICULTY, MUSIC and SOUNDS volume (saved), FULL SCREEN, and QUIT GAME in the desktop app. UP DOWN choose, LEFT RIGHT change.
+- Controller (main.js padButtons): A jump, B dash, X cut, Y talk/use, LB flute, RB dash, BACK map, START pause, L3 music, R3 last save. While a controller is used, the key names in prompts turn into buttons (area.js keyNames).
+- Test: `?pause=40&opt=N` opens the pause screen at tick 40 with row N picked.

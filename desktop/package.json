@@ -1,0 +1,17 @@
+{
+  "name": "placeholder",
+  "productName": "PLACEHOLDER",
+  "version": "0.6.23",
+  "description": "PLACEHOLDER - a pixel story platformer",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "node copy.cjs && electron .",
+    "pack:mac": "node copy.cjs && electron-packager . PLACEHOLDER --platform=darwin --arch=arm64 --icon=icon/icon.icns --out=out --overwrite --ignore=^/out",
+    "pack:win": "node copy.cjs && electron-packager . PLACEHOLDER --platform=win32 --arch=x64 --icon=icon/icon.ico --out=out --overwrite --ignore=^/out"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2"
+  }
+}

@@ -2,6 +2,7 @@
 // The hidden world around the story: 9 small side rooms, the doors to them, the moves he can find, and the map.
 // A room is cut out of solid rock: w × h tiles of 16 px, `air` carves, `rock` fills again, `veil` is air that looks like rock
 // (a secret wall). Doors are [tile x, floor row]; one on the first or last column is an open side: he just walks out.
+import { mountServer } from './server.js';
 export const U = 16;
 /** @type {Record<string, any>} */
 const THEME = {
@@ -12,6 +13,7 @@ const THEME = {
   iron: { sky: '#2c2838', far: '#3a3448', mid: '#463a48', rock: '#463a3e', top: '#8a5a3c', pattern: 'courses', cell: [52, 10], key: '#d89a88', haze: '#4a3a56', lamp: '#ffb468', music: 'clock' },
   cold: { sky: '#222634', far: '#303646', mid: '#3c4250', rock: '#4c505c', top: '#7c8490', pattern: 'courses', cell: [24, 10], key: '#b8c4dc', haze: '#3a4254', lamp: '#b8d0ff', music: 'old' },
   garden: { sky: '#4c5a78', far: '#5a6c7c', mid: '#4c6a5c', rock: '#5a4a38', top: '#6c8a48', pattern: 'courses', cell: [34, 11], key: '#ffe0b0', haze: '#6c7c8c', lamp: '#ffe0b0', music: 'fields' },
+  server: { sky: '#0c1612', far: '#14261e', mid: '#1a3026', rock: '#24382e', top: '#3c6a52', pattern: 'courses', cell: [28, 10], key: '#8ff0c8', haze: '#14261e', lamp: '#6cd8a0', music: 'old' },
   sky: { sky: '#7a90b8', far: '#94a4c8', mid: '#a8b4d4', rock: '#c8ccdc', top: '#f0ecf4', pattern: 'none', cell: [30, 12], key: '#fff0dc', haze: '#a8b4d4', lamp: '#ffe8c0', music: 'fields' },
 };
 const YOU = 'YOU';
@@ -36,6 +38,8 @@ export const ROOMS = {
   clouds: { name: 'Above the clouds', theme: 'sky', w: 80, h: 23, map: [40, 84], open: true,
     air: [[0, 0, 80, 23]], rock: [[2, 15, 9, 2], [15, 14, 4, 1], [23, 12, 4, 1], [31, 14, 4, 1], [39, 11, 4, 1], [43, 7, 5, 1], [49, 13, 3, 1], [56, 11, 3, 1], [63, 13, 4, 1], [70, 11, 8, 2]], blinks: [[45, 12, 32]], doors: { village: [5, 15] }, fires: [[45, 5]], lamps: [],
     say: [[0, 'The village is so small from here.']] },
+  // SECRET (user): the old server, behind a wall of the old town nobody looks at. Set its version to 0.6.23 and Pixel can leave (server.js)
+  server: { name: 'The server room', theme: 'server', w: 40, h: 23, map: [403, 206], air: [[3, 10, 34, 9]], doors: { old2: [6, 19] }, server: [28, 19], lamps: [[12, 13], [24, 13]] },
   nest: { name: "The crow's nest", theme: 'loft', w: 40, h: 23, map: [106, 84], air: [[2, 5, 36, 14]], rock: [[12, 17, 3, 2], [15, 15, 8, 4], [23, 17, 3, 2], [30, 13, 4, 1]], thorns: [[9, 12, 19], [26, 29, 19]], doors: { twin: [5, 19] }, fires: [[32, 11]], lamps: [[8, 8], [20, 8], [32, 8]], crow: true },
 };
 /** The ways. `at`: a place of the story [area, x, y of the ground, label]; `room`: [room, door]. `skip`: a second way round, open as soon as that place is known. */
@@ -49,6 +53,7 @@ export const WAYS = [
   { at: ['sea', 1340, 264, 'go in the cave'], room: ['tide', 'sea1'] },
   { at: ['road', 1080, 296, 'go in the mine'], room: ['mine', 'road1'] },
   { at: ['oldtown', 1180 - 120, 320, 'go in the cellar'], room: ['cold', 'old'] },
+  { at: ['oldtown', 5420, 320, '...?'], room: ['server', 'old2'], secret: true },
   { at: ['village', 1230, 200, 'jump to the clouds'], room: ['clouds', 'village'], need: 'wings', sky: true },
 ];
 /** back through the story: walk out of the left side. [area, x] */
@@ -73,7 +78,7 @@ export function doorsOf(id) {
   const place = (/** @type {any[]} */ a) => ({ area: a[0], x: a[1], y: a[2], edge: 0, label: a[3], name: '' });
   WAYS.forEach((w, i) => {
     const A = w.at ? place(w.at) : end(w.room ?? []), B = w.at ? end(w.room) : end(w.to ?? []);
-    for (const [p, q, first] of /** @type {[any, any, boolean][]} */ ([[A, B, true], [B, A, false]])) if (p.area === id) out.push({ ...p, way: i, to: q, label: p.label ?? (w.sky ? 'jump down' : q.label ? 'go out' : 'go in'), need: first ? w.need : undefined, sky: w.sky, far: w.far, skip: w.skip, know: w.know ?? (w.at && !first ? w.at[0] : undefined), story: !!w.at && !first });
+    for (const [p, q, first] of /** @type {[any, any, boolean][]} */ ([[A, B, true], [B, A, false]])) if (p.area === id) out.push({ ...p, way: i, to: q, label: p.label ?? (w.sky ? 'jump down' : q.label ? 'go out' : 'go in'), need: first ? w.need : undefined, sky: w.sky, far: w.far, skip: w.skip, secret: !!w.secret && first, know: w.know ?? (w.at && !first ? w.at[0] : undefined), story: !!w.at && !first });
   });
   return out;
 }
@@ -107,3 +112,4 @@ function make(id) {
   };
 }
 export const ROOM_DEFS = Object.fromEntries(Object.keys(ROOMS).map((id) => [id, make(id)]));
+mountServer(ROOM_DEFS.server, mid(ROOMS.server.server[0]), px(ROOMS.server.server[1]));

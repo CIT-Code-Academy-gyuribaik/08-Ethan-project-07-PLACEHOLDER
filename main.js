@@ -9,7 +9,7 @@ const at = readParam(location.search, 'at', 'village');
 const app = await createApp({
   canvas: /** @type {HTMLCanvasElement} */ (document.getElementById('view')), width: 640, height: 360, seed: 1,
   scenes: Object.fromEntries(Object.keys(AREAS).map((id) => [id, (/** @type {any} */ a, /** @type {any} */ data) => createArea(a, id, data ?? {})])), initial: at in AREAS ? at : 'village',
-  input: { preset: 'platformer', extraActions: ['restart', 'music', 'flute', 'map', 'cut'], extraKeys: { KeyR: ['restart'], KeyM: ['music'], KeyQ: ['flute'], KeyX: ['cut'], Tab: ['map'] } },
+  input: { preset: 'platformer', padButtons: { 12: ['up'], 13: ['down'], 14: ['left'], 15: ['right'], 0: ['jump', 'confirm'], 1: ['dash', 'cancel'], 2: ['cut'], 3: ['interact'], 4: ['flute'], 5: ['dash'], 8: ['map'], 9: ['pause'], 10: ['music'], 11: ['restart'] }, extraActions: ['restart', 'music', 'flute', 'map', 'cut'], extraKeys: { KeyR: ['restart'], KeyM: ['music'], KeyQ: ['flute'], KeyX: ['cut'], Tab: ['map'] } },
   rendererOptions: { depth: stackDepth }, audio: { manifest: {}, storageKey: 'npc07.audio' } });
 app.events.on('jump', () => app.audio.play('jump'));
 app.events.on('land', () => app.audio.play('land'));

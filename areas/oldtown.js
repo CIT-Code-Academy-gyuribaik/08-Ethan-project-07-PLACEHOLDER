@@ -3,7 +3,7 @@
 // The developer searches it with a light: stay under the roofs.
 import { ST, DOG, PALE, R_DARK, ASH, OCHRE } from '../kit.js';
 import { createDials } from '../puzzle.js';
-const ME = 'YOU', PIX = 560, PLATES = [940, 2640, 5000], BYE = 5240;
+const ME = 'YOU', PIX = 560, PLATES = [940, 2640, 5000], BYE = 5240, SECRET = 5420;   // SECRET: the hidden way to the server room (world.js, server.js)
 /** @type {any} */
 export default {
   keep: ['met', 'bye'], id: 'oldtown', width: 5632, start: 60, exit: 5570, next: 'unfinished', music: 'old', broken: true, hedge: 'hills', quick: 58,
@@ -60,6 +60,7 @@ export default {
   /** @param {any} sim @param {number} dt @param {any} A */
   update(sim, dt, A) {
     const s = sim.v, d = sim.dog;
+    if (s.bye && !s.free && !sim.hasPixel() && !sim.cine) d.to = BYE - 30;      // he waits where he had to stay
     if (!s.met && A.x > PIX - 110) { s.met = true; sim.music.hush(); sim.scene([{ cam: PIX - 20, t: 1.2 }, { say: [['???', 'Woof!']] }, { walk: PIX - 26 }, { wait: .6 }, { say: [ [ME, 'A dog?'], ['COLLAR', 'PIXEL. deleted to save space.'], ['PIXEL', 'Woof.'], [ME, 'Want to come with me?'], ['PIXEL', 'WOOF!']] }, { cam: 'hero', t: .5 }], () => { d.to = undefined; sim.music.hush(false); sim.hint('At a gate, press E to send Pixel through.'); }); }
     if (s.send >= 0) { s.t += dt; if (s.t > 1.1 && sim.gates[s.send]) { sim.open(s.send); if (s.send === 0) sim.tell([ME, 'Good boy!']); } if (s.t > 1.5) { s.send = -1; d.to = undefined; } }
     if (!s.bye && A.x > BYE) { s.bye = 1; d.to = BYE - 30; sim.music.hush(); sim.scene([{ walk: BYE + 40 }, { wait: .5 }, { say: [[ME, 'Come on, boy.'], ['PIXEL', '...'], ['COLLAR', 'PIXEL. v0.1 only.'], ['PIXEL', 'Woof.'], [ME, 'I will come back for you.']] }, { do: () => { d.dir = 1; sim.look.x = BYE; sim.look.on = true; } }, { walk: BYE + 270 }, { wait: 1.6 }, { say: [['PIXEL', 'Woof.'], ['DEV', '...'], ['DEV', 'why did that make me sad. it is four frames of dog.']] }, { cam: 'hero', t: 1.4 }], () => { sim.music.hush(false); }); }
@@ -70,6 +71,7 @@ export default {
   route(h) { const { sneak, blink } = h, c = (/** @type {number} */ i) => (this.covers[i][0] + this.covers[i][1]) / 2; return [[1050, { to: 1064 }], [1070, sneak(0, c(0))], [c(0), sneak(0, c(1))], [c(1), sneak(0, c(2))], [c(2), sneak(0, 2100)], [2700, { to: 2690 }], [2744, blink()], [3040, { to: 3056 }], [4020, { to: 4030 }], [4050, sneak(1, c(4))], [c(4), sneak(1, c(5))], [c(5), sneak(1, c(6))], [c(6), sneak(1, 5000)]].sort((a, z) => /** @type {number} */ (a[0]) - /** @type {number} */ (z[0])); },
   /** @param {any} sim @param {any} r */
   draw(sim, r) {
+    { const b = r.batch; b.style(ST.glow); if (Math.floor(sim.t * 1.3) % 4 === 0) b.rect(SECRET + 3, 296, 2, 2, 0x6cd8a0); }   // one green light blinks in the wall, now and then
     { const b = r.batch; b.style(ST.prop); b.rect(213, 286, 3, 34, R_DARK[3]); b.rect(198, 270, 33, 20, PALE[1]); for (let i = 0; i < 3; i++) b.rect(202, 274 + i * 5, [24, 20, 25][i], 2, R_DARK[2]); }
     const b = r.batch; b.style(ST.solid);
     PLATES.forEach((x, i) => { b.rect(x + 22, 304, 12, 16, R_DARK[0]); b.rect(x + 21, 302, 14, 2, R_DARK[4]); if (sim.gates[i]) { b.style(ST.back); b.rect(x - 1, 286, 3, 3, PALE[2]); for (const [dx, dy] of [[-4, -3], [-1, -5], [2, -5], [5, -3]]) b.rect(x + dx, 286 + dy, 2, 2, PALE[2]); b.style(ST.solid); } });
