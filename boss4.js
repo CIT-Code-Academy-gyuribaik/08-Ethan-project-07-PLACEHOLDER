@@ -8,6 +8,7 @@
 //   PHASE 2  SELECT ALL: a whole row of the floor is selected. LOW: jump. HIGH: stay on the ground. Two boxes at once
 //   PHASE 3  PUBLISH: the machine counts down. At 0 the placeholder is deleted. Attacks come two at a time
 // Same face to the rest of the game as boss3.js: on, won, met, hp, start, reset, update, bot, draw, hud, words.
+import { lv } from './diff.js';
 import { hash, WHITE, INK, GOLD, MAG, CYAN, SCARF, R_DARK, ST, PEOPLE } from './kit.js'; import { NOTE } from './stuff.js'; import { drawSprite } from './sprite.js';
 const MAX = 21, TOPS = [21, 14, 7], BW = 64, BH = 72, CLOCK = 60, HOVER = 10;
 /** his colours on the big sprite: ochre hair, violet coat [dark, mid, light] */
@@ -22,7 +23,7 @@ export function createSeven(sim, o) {
   const B = {
     name: 'NPC_07', hp: MAX, on: false, won: false, met: false, grown: false, tries: 0, phase: 1, x: x1 - 80, y: floor, d: -1, s: 'wait', t: 1, n: 0, flash: 0, calm: 0, ping: 0, clock: CLOCK, words: [], walls: [],
     boxes: /** @type {any[]} */ ([]), marks: /** @type {any[]} */ ([]), clones: /** @type {any[]} */ ([]), rows: /** @type {any[]} */ ([]), bits: /** @type {any[]} */ ([]), ghosts: /** @type {any[]} */ ([]), drag: /** @type {any} */ (null), gone: false, sit: false, later: /** @type {any[]} */ ([]),
-    start() { if (B.on || B.won) return; const hp = B.tries ? Math.min(TOPS[B.phase - 1], B.hp + 1) : MAX; B.reset(); B.hp = hp; B.on = true; B.tries++; B.walls = [sim.world.addSolid(x0 - 8, 0, 8, floor), sim.world.addSolid(x1, 0, 8, floor)]; sim.fight.heal(); sim.music.mode('rival');
+    start() { if (B.on || B.won) return; const top = TOPS[B.phase - 1], low = (TOPS[B.phase] ?? 0) + 1; if (B.at !== B.phase) { B.at = B.phase; B.k = 0; } else if (B.tries) B.k++; const hp = !B.tries ? MAX : lv().name === 'EASY' ? Math.min(top, B.hp + 1) : Math.max(low, top - Math.max(0, B.k - 2));   /* the user: +1 was too easy. A death puts him back at the start of this phase; from the 3rd death in one phase it starts 1 lower each time, so nobody is stuck (EASY keeps +1) */ B.reset(); B.hp = hp; B.on = true; B.tries++; B.walls = [sim.world.addSolid(x0 - 8, 0, 8, floor), sim.world.addSolid(x1, 0, 8, floor)]; sim.fight.heal(); sim.music.mode('rival');
       if (!B.grown) { B.s = 'grow'; B.t = 2.6; sim.sound('power_up', { pitch: .6 }); o.onGrow?.(); } },
     reset() { for (const w of B.walls) sim.world.removeSolid(w); Object.assign(B, { on: false, x: x1 - 80, y: floor - HOVER, d: -1, s: 'wait', t: 1.3, n: 0, flash: 0, calm: 0, walls: [], boxes: [], marks: [], clones: [], rows: [], drag: null, later: [], clock: CLOCK }); if (sim.fight) sim.fight.waves = []; },
     /** the cursor picks him up and puts him down somewhere else @param {number} to */

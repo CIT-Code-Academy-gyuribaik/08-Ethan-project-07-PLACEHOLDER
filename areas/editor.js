@@ -28,7 +28,7 @@ export default {
   folk: [], story: [],
   /** @param {any} sim */
   init(sim) {
-    sim.v = { step: 'intro', t: 0, i: 0, pick: [1, 1, 1], pops: [], bits: [], light: 0, cur: { x: 620, y: 40 }, box: 0, fall: null, stamp: 0, glow: 0, reset: 0, flash: 0, shown: [false, false, false] }; sim.objective = '';
+    sim.v = { step: 'intro', t: 0, i: 0, pick: [1, 1, 1], pops: [], bits: [], light: 0, cur: { x: 620, y: 40 }, box: 0, hop: 0, cut: 0, fall: null, stamp: 0, glow: 0, reset: 0, flash: 0, shown: [false, false, false] }; sim.objective = '';
     sim.world.addSolid(860, 0, 8, 340); sim.world.addSolid(950, 0, 8, 340); sim.moved = true; sim.look.on = true; sim.look.x = 316; sim.look.y = 180; sim.bound = true;
   },
   goal: () => 900,
@@ -38,16 +38,16 @@ export default {
     const s = sim.v, hit = (/** @type {string} */ k) => sim.hit(k), demo = sim.demo, ok = hit('confirm') || hit('jump') || hit('interact'); s.t += dt; sim.look.on = true; sim.look.x = 316; sim.look.y = 180;
     for (const p of s.pops) p.t -= dt; s.pops = s.pops.filter((/** @type {any} */ p) => p.t > 0);
     for (const q of s.bits) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 700 * dt; if (q.y > FEET + 4) { q.y = FEET + 4; q.vy *= -.3; q.vx *= .6; } } s.bits = s.bits.filter((/** @type {any} */ q) => q.t > 0);
-    s.light += ((s.step === 'dark' || s.step === 'gone' ? 0 : 1) - s.light) * Math.min(1, dt * (s.step === 'dark' ? 2.5 : 1.4)); s.glow = Math.max(0, s.glow - dt); s.flash = Math.max(0, s.flash - dt);
+    s.hop = Math.max(0, s.hop - dt); s.cut = Math.max(0, s.cut - dt); if (s.cut > 0) s.light = s.cut > .12 && s.cut < .26 ? .5 : .04; else s.light += ((s.step === 'dark' || s.step === 'gone' ? 0 : 1) - s.light) * Math.min(1, dt * (s.step === 'dark' ? 2.5 : 1.4)); s.glow = Math.max(0, s.glow - dt); s.flash = Math.max(0, s.flash - dt);
     const pop = (/** @type {number} */ n = 12, /** @type {number} */ c = GOLD) => { for (let i = 0; i < n; i++) { const a = i / n * 6.28; s.pops.push({ x: CX + Math.cos(a) * 30, y: FEET - 84 + Math.sin(a) * 50, vx: Math.cos(a) * 110, vy: Math.sin(a) * 110, t: .45, c }); } };
     if (s.step === 'intro') { if (s.t > 2.4 || (ok && s.t > .6)) { s.step = 'pick'; s.t = 0; } return; }
     if (s.step === 'pick') { const n = STEPS[s.i][1];
       if (demo) { if (s.t > .5) { s.pick[s.i] = 1 + (s.i * 2) % (n - 1); s.shown[s.i] = true; pop(); sim.sound('ui_select'); s.i++; s.t = 0; if (s.i >= STEPS.length) { s.step = 'you'; s.glow = 1.6; } } return; }
-      if (hit('left') || hit('right')) { s.pick[s.i] = (s.pick[s.i] + (hit('left') ? n - 1 : 1)) % n; s.shown[s.i] = true; pop(8); sim.sound('ui_select', { pitch: 1.2 + s.i * .1 }); }
+      if (hit('left') || hit('right')) { s.pick[s.i] = (s.pick[s.i] + (hit('left') ? n - 1 : 1)) % n; s.shown[s.i] = true; pop(8); s.hop = .22; sim.sound('ui_select', { pitch: 1.2 + s.i * .1 }); }
       if (!s.shown[s.i] && s.t > .1) { s.shown[s.i] = true; pop(8, WHITE); }
-      if (ok && s.t > .25) { s.i++; s.t = 0; sim.sound('pickup', { pitch: .9 + s.i * .1 }); pop(16); if (s.i >= STEPS.length) { s.step = 'you'; s.glow = 1.6; s.t = 0; } } return; }
-    if (s.step === 'you') { if (s.t > 2.6) { s.step = 'cursor'; s.t = 0; sim.sound('ui_move', { pitch: .6 }); } return; }
-    if (s.step === 'cursor') { s.cur.x += (CX + 70 - s.cur.x) * Math.min(1, dt * 3); s.cur.y += (FEET - 170 - s.cur.y) * Math.min(1, dt * 3);
+      if (ok && s.t > .25) { s.i++; s.t = 0; s.hop = .3; sim.sound('pickup', { pitch: .9 + s.i * .1 }); pop(16); if (s.i >= STEPS.length) { s.step = 'you'; s.glow = 1.6; s.t = 0; } } return; }
+    if (s.step === 'you') { if (s.t > 2.6 || (ok && s.t > 1)) { s.step = 'cursor'; s.t = 0; s.cut = .5; s.cur = { x: 700, y: -30 }; sim.sound('land_hard', { pitch: .6 }); sim.sound('error', { pitch: .7 }); sim.cam.addTrauma(.45); } return; }
+    if (s.step === 'cursor') { const f = s.cut > 0 ? 0 : Math.min(1, dt * 7); s.cur.x += (CX + 70 - s.cur.x) * f; s.cur.y += (FEET - 170 - s.cur.y) * f;
       if (s.t > 1.2 && !s.talked && s.pick.every((/** @type {number} */ v) => v === 0)) { s.talked = s.same = true; sim.talk([['DEV', 'wait. that is the quest npc.'], ['DEV 2', 'huh. he made himself look... normal.'], ['DEV', 'he picked it HIMSELF?'], ['DEV', 'no. npcs do not pick. we made him like this.'], ['DEV', 'reset it anyway.']]); sim.after = () => { s.step = 'box'; s.t = 0; sim.sound('ui_select'); }; }
       if (s.t > 1.2 && !s.talked) { s.talked = true; const x = EXTRAS[s.pick[2]].toLowerCase(); sim.talk([['DEV', 'wait. that is the quest npc.'], ['DEV 2', `who gave him ${x === 'wings' ? 'wings' : `a ${x}`}?`], ['DEV', 'reset. default form.']]); sim.after = () => { s.step = 'box'; s.t = 0; sim.sound('ui_select'); }; } return; }
     if (s.step === 'box') { s.box = Math.min(1, s.t / .7); if (s.t > 1) { s.step = 'reset'; s.t = 0; s.reset = 0; } return; }
@@ -69,7 +69,7 @@ export default {
     for (let j = 0; j < 3; j++) { const w = Math.round((96 - j * 30) * L / B) * B; ui.rect(CX - w, FEET + 4, w * 2, B, [0x2a2038, 0x3a2e4c, 0x4c3e60][j], 1); }
     if (L < .08) { scan(ui); return; }
     // the figure, two frames of bob like an old idle animation
-    const bob = Math.floor(t * 2) % 2 ? 0 : -PX, ex = EXTRAS[s.pick[2]], blank = s.step === 'intro' || (s.step === 'pick' && s.i === 0 && !s.shown[0]), hasEx = !blank && (s.i > 2 || s.step !== 'pick' || s.shown[2]);
+    const bob = (Math.floor(t * 2) % 2 ? 0 : -PX) - Math.round(Math.sin(Math.min(1, s.hop / .22) * Math.PI) * 4) * PX, ex = EXTRAS[s.pick[2]], blank = s.step === 'intro' || (s.step === 'pick' && s.i === 0 && !s.shown[0]), hasEx = !blank && (s.i > 2 || s.step !== 'pick' || s.shown[2]);
     const fx = CX - (GW * PX) / 2, fy = FEET - (BY + 26) * PX + bob;
     if (s.glow > 0) for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28 + t * 2; ui.rect(Math.round((CX + Math.cos(a) * 84) / PX) * PX, Math.round((FEET - 84 + Math.sin(a) * 100) / PX) * PX, PX, PX, i % 2 ? GOLD : WHITE, 1); }
     figure(ui, fx, fy, s.pick, blank, hasEx ? ex : '', t, s.flash > 0 ? WHITE : undefined);
@@ -87,6 +87,7 @@ export default {
     if (s.step === 'intro' || s.step === 'pick') { const n = Math.min(21, Math.floor((s.step === 'intro' ? s.t : 9) * 14)); u.text('CREATE YOUR CHARACTER'.slice(0, n), CX, 20, GOLD); }
     if (s.step === 'pick') { const [label] = STEPS[s.i], v = s.i === 0 ? HAIRS[s.pick[0]][0] : s.i === 1 ? CLOTHES[s.pick[1]][0] : EXTRAS[s.pick[2]], on = Math.floor(t * 3) % 2;
       u.text(label, CX, 290, 0xb8a8d0); u.text(v, CX, 310, WHITE); u.text('<', CX - 90, 310, on ? GOLD : WHITE); u.text('>', CX + 90, 310, on ? GOLD : WHITE);
+      { const n = STEPS[s.i][1], w = 27, x0 = CX - (n * w) / 2 + 3; for (let k = 0; k < n; k++) { const x = x0 + k * w, me = k === s.pick[s.i], c = s.i === 0 ? HAIRS[k][2] : s.i === 1 ? CLOTHES[k][2] : (me ? GOLD : 0x8a7aa0), y = me ? 258 : 261; if (me) ui.rect(x - 3, y - 3, 27, 27, WHITE, 1); ui.rect(x - 1, y - 1, 23, 23, INK, 1); if (s.i < 2) { ui.rect(x, y, 21, 21, c, 1); ui.rect(x, y, 21, 6, s.i === 0 ? HAIRS[k][3] : CLOTHES[k][3], 1); ui.rect(x, y + 18, 21, 3, s.i === 0 ? HAIRS[k][1] : CLOTHES[k][1], 1); } else ui.rect(x + 7, y + 7, 7, 7, c, 1); } }
       for (let i = 0; i < 3; i++) ui.rect(CX - 27 + i * 18, 334, 12, 6, i < s.i ? GOLD : i === s.i ? (on ? WHITE : GOLD) : 0x3a3050, 1); u.text('LEFT RIGHT  change     SPACE  choose', CX, 342, 0x6a5c78); }
     if (s.step === 'you') u.text('THIS IS YOU.', CX, 20, s.t % .8 < .6 ? GOLD : WHITE);
     if (s.stamp && s.step !== 'dark') { ui.rect(CX - 72, 294, 144, 36, MAG, 1); ui.rect(CX - 68, 298, 136, 28, 0x2a0c1c, 1); u.text('NPC_07', CX, 304, MAG); }

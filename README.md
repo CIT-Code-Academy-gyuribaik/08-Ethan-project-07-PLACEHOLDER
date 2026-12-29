@@ -66,3 +66,6 @@ Testing: `?demo=1` plays by itself, `?at=clockworks` starts in an area, `&from=4
 - Pause (P) has a settings list on the right: DIFFICULTY, MUSIC and SOUNDS volume (saved), FULL SCREEN, and QUIT GAME in the desktop app. UP DOWN choose, LEFT RIGHT change.
 - Controller (main.js padButtons): A jump, B dash, X cut, Y talk/use, LB flute, RB dash, BACK map, START pause, L3 music, R3 last save. While a controller is used, the key names in prompts turn into buttons (area.js keyNames).
 - Test: `?pause=40&opt=N` opens the pause screen at tick 40 with row N picked.
+
+## The menu
+`areas/menu.js` is the first screen (its own place, not over the village): night sky, moon, drifting hills, no NPC (the user). CONTINUE (only with a save) · NEW GAME (asks "SURE?" if a save would be lost) · SETTINGS (same list as the pause screen, area.js `sim.opts`) · QUIT GAME (desktop app). NEW GAME goes to the creator, then the village. Game over TITLE and the ending go back here. `?at=village` still opens the village.

@@ -45,7 +45,6 @@ export default {
     { x: 1120, hint: 'Stay under the roofs when the light comes.' },
     { x: 1060, lines: [['DEV', 'he is in the deleted files. get the big light.']] },
     { x: 1620, lines: [['DEV 2', 'nothing here. he must be under a roof.']] },
-    { x: 3060, lines: [['DEV 2', 'why do we even keep all this old stuff?'], ['DEV', 'just find him.']] },
     { x: 4030, lines: [['DEV', 'wait. is that... is that PIXEL?']] },
     { x: 4560, lines: [['DEV', 'i forgot i made him. he was named after mine.']] },
   ],

@@ -11,6 +11,8 @@ import { hash, WHITE, INK, GOLD, STEEL, ASH, SCARF, R_DARK, ST, TAU } from './ki
 const hudOf = (/** @type {any} */ B, /** @type {number} */ max) => (/** @type {any} */ ui, /** @type {any} */ u) => { if (!B.on) return; u.text(B.two ? B.name2 : B.name, 320, 8, B.two ? SCARF[2] : GOLD); if (B.s === 'roar') u.text('PHASE 2', 320, 52, SCARF[2], u.BIG); for (let i = 0; i < max; i++) { ui.rect(320 - max * 17 + i * 34, 28, 30, 8, INK, 1); ui.rect(321 - max * 17 + i * 34, 29, 28, 6, i < B.hp ? (B.two ? SCARF[2] : GOLD) : R_DARK[2], 1); } };
 
 /** @param {any} sim @param {{ x0: number, x1: number, floor: number, roof: number, hp: number, onWin: () => void }} o */
+/** what the giant tries to say when an icicle hits him; it always turns back into his one line (the user: more story) */
+const TRY = ['I AM... GRRR. PLAYER. FIGHT.', 'I WANT TO... GRRR. PLAYER. FIGHT.', 'WHY DO I ONLY... GRRR. PLAYER. FIGHT.'];
 export function createGiant(sim, o) {
   const { x0, x1, floor, roof } = o, V = 52;
   /** @type {any} */
@@ -37,7 +39,7 @@ export function createGiant(sim, o) {
       if (B.s === 'walk' && (B.next -= dt) <= 0) { B.next = 1.35; B.ice.push({ x: Math.round(A.x), t: 1, y: roof, v: 0 }); sim.sound('ui_move', { pitch: 1.8 }); }
       B.ice = B.ice.filter((/** @type {any} */ q) => {
         if ((q.t -= dt) > 0) return true; q.v += 900 * dt; q.y += q.v * dt;
-        if (Math.abs(q.x - B.x) < 32 && q.y > B.y - 74 && B.s !== 'hurt' && B.s !== 'roar') { B.hp--; B.flash = .35; B.s = 'hurt'; B.t = 1.7; B.y = floor; sim.safe = Math.max(sim.safe, .4); burst(q.x, B.y - 74, 22); sim.sound('explosion'); sim.cam.addTrauma(.7); if (B.hp <= 0) { B.on = false; B.won = true; for (const w of B.walls) sim.world.removeSolid(w); B.walls = []; B.ice = []; B.balls = []; B.waves = []; sim.music.hush(); o.onWin(); } return false; }
+        if (Math.abs(q.x - B.x) < 32 && q.y > B.y - 74 && B.s !== 'hurt' && B.s !== 'roar') { B.hp--; B.flash = .35; B.s = 'hurt'; B.t = 1.7; B.y = floor; sim.safe = Math.max(sim.safe, .4); burst(q.x, B.y - 74, 22); sim.sound('explosion'); sim.cam.addTrauma(.7); if (B.hp > 0) sim.tell(['THE SNOW GIANT', TRY[(o.hp - B.hp - 1) % TRY.length]]); if (B.hp <= 0) { B.on = false; B.won = true; B.ask = true; B.ice = []; B.balls = []; B.waves = []; sim.music.hush(); sim.tell(['THE SNOW GIANT', '...']); sim.uses.push({ x: Math.round(B.x), r: 34, label: 'ask if he is okay', on: () => !!B.ask, act: () => { B.ask = false; for (const w of B.walls) sim.world.removeSolid(w); B.walls = []; o.onWin(); } }); }   /* he does not die: he sits. You win by ASKING (nobody ever did) */ return false; }
         if (Math.abs(q.x - A.x) < 10 && q.y > A.y - 26 && q.y - 30 < A.y) { B.ouch('icicle', q.x); }
         if (q.y >= floor) { burst(q.x, floor - 4, 8); sim.sound('hit', { pitch: 1.6, gain: .6 }); return false; } return true; });
       for (const q of B.balls) { q.x += q.d * (125 + rage * 5) * dt; q.r = Math.min(12, q.r + dt * 3); if (Math.abs(q.x - A.x) < q.r + 3 && A.y > floor - q.r * 2 + 4) B.ouch('snowball', q.x); } B.balls = B.balls.filter((/** @type {any} */ q) => { const ok = q.x > x0 + 6 && q.x < x1 - 6; if (!ok) burst(q.x, floor - 10, 10); return ok; });

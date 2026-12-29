@@ -44,7 +44,6 @@ export default {
     { x: 2560, lines: [['DEV', 'he beat them? he has no hit points. he never HAD hit points.']] },
     { x: 3700, hint: 'Only one wire opens the gate. Read the sign!' },
     { x: 4480, lines: [['DEV 2', 'launch day is tomorrow. look at it. LOOK at it.']] },
-    { x: 5700, lines: [['DEV', 'he beat ALL of them? who made these mobs?']] },
   ],
   /** @param {any} sim */ init(sim) { sim.v = { step: 'go' }; sim.objective = ''; sim.uses = []; },
   /** @param {any} sim @param {number} x */ resume(sim, x) { if (x > LOCK) sim.open(0); },

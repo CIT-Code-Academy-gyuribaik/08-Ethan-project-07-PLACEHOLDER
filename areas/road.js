@@ -50,8 +50,7 @@ export default {
     { x: 1700, lines: [['DEV 2', 'his spot in the village is empty. go and find him.']] },
     { x: 410, hint: 'Jump over the thorns.' },
     { x: 3250, hint: 'Wait until the ground comes back.', when: 'broken' },
-    { x: 3970, lines: [['DEV', 'where does he think he is going?'], ['DEV 2', 'he said no. he does not HAVE a no.']], when: 'broken' },
-    { x: 4760, lines: [['DEV', 'just leave it. the road ends soon anyway.']], when: 'broken' },
+    { x: 3970, lines: [['DEV 2', 'he said no. he does not HAVE a no.']], when: 'broken' },
     { x: 5240, lines: [[ME, 'Roads do not end.']], when: 'broken' },
   ],
   /** @param {any} sim */
@@ -65,7 +64,7 @@ export default {
   /** @param {any} sim @param {number} dt @param {any} A */
   update(sim, dt, A) {
     const s = sim.v; s.flash = Math.max(0, s.flash - dt);
-    if (s.tug === 0 && A.x > BREAK) { s.tug = 1; sim.music.hush(); sim.talk([['DEV', 'there you are, npc_07.'], ['DEV 2', 'how is he WALKING?'], ['DEV', 'no idea. putting him back on his spot.']]); sim.after = () => { s.tug = 2; s.grab = .8; sim.sound('growl'); sim.cam.addTrauma(.5); sim.music.mode('chase'); sim.hint('Run! Jump over your own words!'); }; }
+    if (s.tug === 0 && A.x > BREAK) { s.tug = 1; sim.music.hush(); sim.talk([['DEV', 'there you are, npc_07.'], ['DEV', 'no idea. putting him back on his spot.']]); sim.after = () => { s.tug = 2; s.grab = .8; sim.sound('growl'); sim.cam.addTrauma(.5); sim.music.mode('chase'); sim.hint('Run! Jump over your own words!'); }; }
     s.snap = Math.max(0, s.snap - dt); s.no = Math.max(0, s.no - dt);
     if (s.tug === 2 && sim.hold <= 0) {
       s.grab = Math.max(0, s.grab - dt); if (A.x > 2765) sim.ctl.body.moveX(-(s.grab > 0 ? 300 : PULL[s.n]) * dt);
@@ -84,7 +83,7 @@ export default {
       const len = FORCED.join('').length; s.type += dt; if (s.type > 0 && s.type * 13 < len && sim.tick % 5 === 0) sim.sound('blip', { pitch: .45 }); if (s.type > len / 13 + 1.4) s.type = .3;
       if (s.type > .5 && (sim.hit('confirm') || sim.hit('interact') || (sim.demo && s.type * 13 > len - 2))) {
         s.said = Math.min(len, Math.floor(s.type * 13)); s.tug = 3; s.no = 2; sim.bound = false; sim.live = true; s.flash = .7; sim.cam.addTrauma(1); sim.sound('explosion');
-        sim.scene([{ until: () => s.no <= 0 }, { do: () => { sim.slow = true; } }, { say: [['DEV', 'did he just... say no?'], ['DEV 2', 'get him back. quick.']] }], () => sim.music.mode('night'));
+        sim.scene([{ until: () => s.no <= 0 }, { do: () => { sim.slow = true; } }, { say: [['DEV', 'did he just... say no?']] }], () => sim.music.mode('night'));
       }
     }
     if (sim.live && A.x > 5712 && !sim.boss.on && !sim.boss.won && sim.hold <= 0) {

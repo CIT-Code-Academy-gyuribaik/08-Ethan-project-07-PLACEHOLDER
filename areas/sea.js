@@ -1,5 +1,5 @@
 // @ts-check
-// THE TIDE TRIAL. An obby by the sea, built for real players, with a champion at the end of it.
+// THE TIDE TRIAL. An obby by the sea, built for real players, with a player's avatar at the end of it (PLAYER_1, the user's idea).
 // He wins, and believes that he is free.
 import { createBoss } from '../boss.js';
 import { ST, STEEL, PALE, R_DARK, SEA, CYAN, GOLD, SCARF } from '../kit.js';
@@ -46,8 +46,8 @@ export default {
   /** @param {any} sim */
   init(sim) {
     sim.v = { q: 0, tide: false, won: 0 }; sim.objective = ''; sim.uses = [];
-    sim.boss = createBoss(sim, { kind: 'replacement', name: 'THE CHAMPION', x0: A0, x1: A1, floor: UP, hp: 6, onWin: () => {
-      sim.talk([['THE CHAMPION', 'You won! Trial complete!'], ['THE CHAMPION', 'Go anywhere you like, player.']]);
+    sim.boss = createBoss(sim, { kind: 'replacement', name: 'PLAYER_1', x0: A0, x1: A1, floor: UP, hp: 3,   /* 3 lives */ onWin: () => {
+      sim.talk([['PLAYER_1', 'gg. trial complete.'], ['PLAYER_1', 'go anywhere u like i guess.'], ['SYSTEM', 'PLAYER_1 left the game.']]);
       sim.after = () => { sim.music.mode('sea'); sim.v.won = 1; sim.save(A1 + 30); sim.objective = 'Go anywhere you want.'; }; } });
   },
   /** @param {any} sim @param {number} x */
@@ -58,7 +58,7 @@ export default {
     if (!s.tide && A.x > 410) { s.tide = true; sim.sea = 250; }
     if (s.tide && A.x < 4440 && sim.sea % 600 === 362 && !sim.frozen) sim.sound('growl', { gain: .5 });
     if (A.x > A0 + 34 && !B.on && !B.won && sim.hold <= 0) {
-      if (!B.met) { B.met = true; sim.music.hush(); sim.scene([{ walk: A0 + 90 }, { cam: A1 - 110, t: 2 }, { wait: .8 }, { say: [['THE CHAMPION', 'Welcome, brave player!'], ['THE CHAMPION', 'Beat me, and you may go anywhere you like!'], [ME, 'Anywhere?']] }, { cam: 'hero', t: 1 }], () => { B.start(); sim.hint('When he hits a wall and gets dizzy, jump on his head!'); }); }
+      if (!B.met) { B.met = true; sim.music.hush(); sim.scene([{ walk: A0 + 90 }, { cam: A1 - 110, t: 2 }, { wait: .8 }, { say: [['PLAYER_1', 'lol. an npc in the trial?'], ['PLAYER_1', 'beat me and u can go anywhere. ez.'], [ME, 'Anywhere?']] }, { cam: 'hero', t: 1 }], () => { B.start(); sim.hint('When he hits a wall and gets dizzy, jump on his head!'); }); }
       else B.start();
     }
   },

@@ -45,7 +45,7 @@ export default {
     sim.boss = createGiant(sim, { x0: A0, x1: A1, floor: 320, roof: 96, hp: 4, onWin: () => { sim.talk([['THE SNOW GIANT', '...ow.'], [ME, 'Sorry. Are you okay?'], ['THE SNOW GIANT', 'NOBODY... EVER ASKED.'], ['THE SNOW GIANT', 'GO. CASTLE THAT WAY.']]); sim.after = () => { sim.music.mode('peak'); sim.save(A1 + 20); }; } });
   },
   /** @param {any} sim @param {number} x */ resume(sim, x) { if (x > A1) { sim.boss.won = sim.boss.met = true; sim.boss.x = A1 - 60; } },
-  goal: () => 5990,
+  /** @param {any} sim */ goal: (sim) => (sim.boss?.ask ? Math.round(sim.boss.x) : 5990),
   /** @param {any} h */
   route(h) { const s = h.sim.v, calm = { run: (/** @type {any} */ p, /** @type {any} */ c) => { p.input.set('right', c.anim.x < (c.anim.x < 2300 ? 2184 : 2470)); p.input.set('left', false); p.input.set('jump', false); const u = s.g % BEAT; return u < .5; } }, tail = { run: (/** @type {any} */ p, /** @type {any} */ c) => { const X = c.anim.x < 2860 ? 2766 : 2945; p.input.set('right', c.anim.x < X - 5); p.input.set('left', c.anim.x > X + 5); p.input.set('jump', false); const u = s.g % BEAT; return u > 3.6 && u < 4.3; } }; return [[2176, { to: 2176 }], [2190, calm], [2460, { to: 2460 }], [2480, calm], [2770, { to: 2776 }], [2780, tail], [2970, { to: 2976 }], [2980, tail]]; },
   /** over the chasm he plays from flower to flower @param {any} sim @param {any} p @param {any} A */

@@ -1,7 +1,7 @@
 // @ts-check
 // How THE BUG looks. The user does not like insects, so it is none: a round furry beast with horns, one eye and a big mouth (the tools of robot.js). Once the world is torn it is made of the same
 // stuff as the tear. Its fight is in boss.js and is not touched here.
-import { drawRuns, forms } from './robot.js'; import { GLITCH, SEA, hash, INK, WHITE, GOLD, SCARF, R_DARK, LEGS, MAG, CYAN, PLUM, ST, OCHRE, STEEL, VIOLET } from './kit.js';
+import { drawRuns, forms } from './robot.js'; import { BUG_CODE } from './bugcode.js'; import { stampText, FONT_TINY } from './engine/ui/font.js'; import { GLITCH, SEA, hash, INK, WHITE, GOLD, SCARF, R_DARK, LEGS, MAG, CYAN, PLUM, ST, OCHRE, STEEL, VIOLET } from './kit.js';
 const R = Math.round, CX = 66, F = 112;
 /** @type {Map<string, number[][]>} */ const KEPT = new Map();
 /** @param {string} s rest · low · hop · tired @param {number} f @param {boolean} torn facing left */
@@ -26,7 +26,20 @@ function paint(s, f, torn) {
 /** @param {any} b @param {number} x @param {number} y @param {number} f a held step @param {{ tired?: boolean, low?: boolean, hurt?: boolean, look?: number, torn?: boolean, v?: number, air?: boolean }} o */
 export function drawBug(b, x, y, f, o) {
   const t = !!o.torn, s = o.tired ? 'tired' : o.air ? 'hop' : o.low ? 'low' : 'rest', p = Math.floor(f / 4) % 2, k = `${s} ${p} ${t}`; let q = KEPT.get(k); if (!q) { q = paint(s, p, t); KEPT.set(k, q); }
-  const d = (o.look ?? 1) < 0 ? -1 : 1; b.style(ST.solid); if (!t) { drawRuns(b, q, x, y, d, !!o.hurt); return; }
+  const d = (o.look ?? 1) < 0 ? -1 : 1; b.style(ST.solid); if (!t) { drawRuns(b, q, x, y, d, !!o.hurt); if (!o.hurt) code(b, q, k, x, y, d, f); return; }
   for (const [a, j, w, c] of q) { const n = Math.floor((j + f) / 4), z = hash(f >> 1, n) > .78 ? R((hash(n, f >> 1) - .5) * 18) : 0; b.rect((d < 0 ? x + a : x - a - w) + z, y + j, w, 1, o.hurt && c !== INK ? WHITE : z && c === INK ? (z > 0 ? CYAN : MAG) : c); }
 }
 export const _paint = paint;
+
+/** THE BUG is made of its own code (the user): the real lines of its fight scroll up through all of it; only the outline stays. bugcode.js is made from boss.js and bug.js by tools/bugcode.mjs. @type {Map<string, Map<number, number[]>>} */
+const MASK = new Map();
+/** @param {any} b @param {number[][]} q @param {string} k @param {number} x @param {number} y @param {number} d @param {number} f */
+function code(b, q, k, x, y, d, f) {
+  let m = MASK.get(k); if (!m) { m = new Map();
+    for (const [a, j, w, c] of q) if (c !== INK) { /* ALL of it is code (the user): fur, horns, eye, teeth. Only the outline stays */ for (let i = a; i < a + w; i++) { const r = m.get(j) ?? []; r.push(i); m.set(j, r); } } MASK.set(k, m); }
+  const M = /** @type {Map<number, number[]>} */ (m), on = new Set(); for (const [j, r] of M) for (const i of r) on.add(j * 512 + i);
+  const js = [...M.keys()], top = Math.min(...js), bot = Math.max(...js), all = [...M.values()].flat(), left = Math.min(...all), right = Math.max(...all);
+  const scroll = Math.floor(f / 3) % 6, first = Math.floor(f / 18), pb = { put: (/** @type {number} */ X, /** @type {number} */ Y, /** @type {number} */ c) => { const a = d < 0 ? X - x : x - X - 1, j = Y - y; if (on.has(j * 512 + a)) b.rect(X, Y, 1, 1, c); } };
+  for (const [j, r] of M) for (const i of r) b.rect(d < 0 ? x + i : x - i - 1, y + j, 1, 1, (i + j) % 7 ? 0x14202a : 0x1c3038);   // the fur goes dark, like a screen
+  for (let n = 0, yy = top - scroll; yy < bot; n++, yy += 6) { const line = BUG_CODE[(first + n) % BUG_CODE.length]; stampText(pb, line, d < 0 ? x + left : x - right - 1, y + yy, { color: n % 3 ? 0x8fe0b0 : 0xd8f8c8, font: FONT_TINY }); }
+}

@@ -46,7 +46,7 @@ export default {
   },
   folk: [],
   story: [
-    { x: 40, lines: [['DEV', 'new obstacle course. send the old one in.'], ['DEV 2', 'if he breaks it, we fix it.']] },
+    { x: 40, lines: [['DEV', 'new obstacle course. send the old one in.']] },
     { x: 1630, lines: [['SIGN', 'ROOM 1: WATCH THE SCREEN. PRESS THE BUTTONS IN THE SAME ORDER.']] },
     { x: 2850, lines: [['SIGN', 'ROOM 2: THE LEVER OPENS THE FAR DOOR. NOT FOR LONG.']] },
     { x: 3570, lines: [['SIGN', 'ROOM 3: A SWITCH FLIPS ITS LIGHT AND THE LIGHTS NEXT TO IT. LIGHT THEM ALL.']] },

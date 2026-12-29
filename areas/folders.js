@@ -26,7 +26,7 @@ export default {
     for (const [x, y] of [[180, 320], [370, 320], [960, 272], [1530, 264], [2190, 264], [2740, 120], [3190, 256], [4110, 200], [4860, 248], [6050, 248], [6320, 248]]) b.lamp(x, y - 30, '#ffe0a0', .24);
   },
   folk: [],
-  story: [{ x: 60, lines: [['DEV 2', 'uh. he fell out of the settings. he is BETWEEN the folders.'], ['DEV', 'there is nothing between the folders.']] }, { x: 330, hint: 'Pink or blue? Play your flute (Q) and they change places!' }, { x: 940, hint: 'A wall? Play your flute!' }, { x: 1440, hint: 'A flower changes the colours too!' }, { x: 2650, lines: [['DEV', 'why does his FLUTE do that?'], ['DEV 2', 'same button. nobody checked.']] }, { x: 6160, lines: [[ME, 'I like this button.']] }],
+  story: [{ x: 60, lines: [['DEV 2', 'uh. he fell out of the settings. he is BETWEEN the folders.']] }, { x: 330, hint: 'Pink or blue? Play your flute (Q) and they change places!' }, { x: 940, hint: 'A wall? Play your flute!' }, { x: 1440, hint: 'A flower changes the colours too!' }, { x: 2650, lines: [['DEV', 'why does his FLUTE do that?'], ['DEV 2', 'same button. nobody checked.']] }, { x: 6160, lines: [[ME, 'I like this button.']] }],
   /** @param {any} sim */ init(sim) { sim.v = {}; sim.objective = ''; sim.uses = []; sim.park = createParkour(sim, this); },
   goal: () => W, bot: (/** @type {any} */ sim, /** @type {any} */ p, /** @type {any} */ A) => sim.park.bot(p, A),
   /** @param {any} sim @param {number} dt @param {any} A */ update(sim, dt, A) { sim.park.update(dt, A); },

@@ -46,11 +46,9 @@ export default {
     { x: 925, hint: 'Jump into the letters to spell the password.' },
     { x: 1190, lines: [['DEV', 'there is nothing there to stand ON. go home.']] },
     { x: 1530, lines: [['DEV', 'you are three sprites and a sentence!']] },
-    { x: 1980, lines: [['DEV 2', 'he is FAST. who made him fast?']] },
     { x: Q(20), lines: [['DEV', 'fine. i am deleting the whole map.']] },
     { x: Q(520), lines: [['DEV', 'why is he JUMPING. i never gave him a jump.']] },
     { x: Q(1370), lines: [[ME, 'Leave me alone!']] },
-    { x: Q(1860), lines: [['DEV 2', 'should we stop him?'], ['DEV', 'no need. we never finished this road.']] },
     { x: ARENA + 60, lines: [[ME, 'Roads do not end.'], ['DEV', 'this one does.']] },
   ],
   /** @param {any} sim */
@@ -65,7 +63,7 @@ export default {
   update(sim, dt, A) {
     const s = sim.v; if (s.step === 'run' && A.x > EDGE - 34) {           // nowhere left to run
       s.step = 'caught'; sim.chasing = false; sim.sound('hit'); sim.music.hush(); const at = { x: EDGE - 40, y: 306 };
-      sim.scene([{ walk: EDGE - 40 }, { cam: EDGE + 30, t: 1.4 }, { wait: .8 }, { say: [[ME, '...'], ['DEV', 'end of the road, little guy.']] }, { do: () => { sim.cOn = true; sim.point(at.x + 26, at.y - 10); } }, { wait: .9 }, { do: () => { s.hold = at; sim.sound('ui_select'); } }, { say: [['DEV 2', 'do we delete him?'], ['DEV', 'no. bring him to the drawing room. i want to see what is wrong with him.']] },
+      sim.scene([{ walk: EDGE - 40 }, { cam: EDGE + 30, t: 1.4 }, { wait: .8 }, { say: [[ME, '...'], ['DEV', 'end of the road, little guy.']] }, { do: () => { sim.cOn = true; sim.point(at.x + 26, at.y - 10); } }, { wait: .9 }, { do: () => { s.hold = at; sim.sound('ui_select'); } }, { say: [['DEV', 'no. bring him to the drawing room. i want to see what is wrong with him.']] },
         { do: () => { s.step = 'lift'; sim.sound('growl'); } }, { until: () => s.up > 190 }], () => sim.leave('grid', { out: 26, hold: 10, in: 40, color: 0xffffff }));
     }
     if (s.step === 'lift') { s.up += 80 * dt; s.white = Math.max(0, (s.up - 110) / 80); sim.place(EDGE - 40, 320 - s.up, true); sim.ctl.vy = 0; sim.point(EDGE - 14, 296 - s.up); if (s.hold) s.hold.y = 306 - s.up; }

@@ -33,16 +33,12 @@ export default {
     { x: 120, lines: [['DEV', 'doors locked. all of them.']] },
     { x: 400, hint: 'Find the true wire.' },
     { x: 1000, lines: [['DEV', 'ok. then i turn off GRAVITY.']] },
-    { x: 1900, lines: [['DEV 2', 'that only made it easier for him.']] },
     { x: 2070, lines: [['DEV', 'lights off. let us see him jump in the dark.']] },
-    { x: 2990, lines: [['DEV 2', 'the robot is ready.'], ['DEV', 'send it.']] },
+    { x: 2990, lines: [['DEV', 'send it.']] },
     { x: 4100, lines: [[ME, 'I only wanted to see the road.']] },
     { x: 4780, lines: [['DEV', 'i am deleting the whole room. RUN, little guy.']] },
     { x: 6690, lines: [['DEV', 'close the doors!'], ['DEV 2', 'with WHAT? it ate the mouse!']] },
-    { x: 7130, lines: [['DEV', 'use the KEYBOARD!']] },
     { x: 7160, hint: 'The doors are closing. Run! Or cut through.' },
-    { x: 7680, lines: [['DEV 2', 'which key is the door?'], ['DEV', 'press ALL of them!']] },
-    { x: 8340, lines: [['DEV 2', 'he is at the exit. he is at the EXIT.']] },
   ],
   /** @param {any} sim */
   init(sim) { sim.v = { step: 'go', del: 0, bite: 0, light: 0, dark: 0, crack: 0, bug: { x: EDGE + 150, y: -80, vy: 0, on: false, look: 1 }, /** @type {any} */ hold: null }; sim.objective = ''; sim.uses = []; },
@@ -58,8 +54,8 @@ export default {
     if (s.light > 0) s.light = Math.min(1, s.light + dt * .8);
     if (s.step === 'go' && A.x > EDGE - 10 && A.grounded) {
       s.step = 'caught'; sim.chasing = false; sim.music.hush(); sim.sound('hit'); sim.cam.addTrauma(.7); for (const m of sim.fight.mobs) m.dead = true; const at = { x: EDGE, y: 306 };
-      sim.scene([{ do: () => { sim.cOn = true; sim.cx = EDGE + 200; sim.cy = -60; sim.point(EDGE + 26, 296); } }, { walk: EDGE }, { wait: .7 }, { do: () => { s.hold = at; sim.sound('ui_select'); } }, { cam: EDGE + 60, t: .8 }, { say: [['DEV', 'got you.'], [ME, '...'], ['DEV 2', 'are you sure?'], ['DEV', 'he broke the whole game. yes. i am sure.']] }, { do: () => { s.step = 'del'; sim.sound('growl'); } }, { until: () => s.del >= .99 }, { say: [['DEV', 'goodbye, npc_07.']] },
-        { do: () => { g.on = true; g.vy = 260; g.x = EDGE + 150; sim.sound('growl'); sim.cam.addTrauma(.6); } }, { until: () => g.y >= 320 }, { wait: .7 }, { say: [['DEV 2', 'wait. what is THAT?'], ['THE BUG', 'ooooh...']] }, { wait: .5 }, { say: [['THE BUG', 'sweet... little... CURSOR.']] }, { do: () => { s.step = 'bite'; s.bite = 0; s.hold = null; s.del = 0; sim.sound('explosion'); sim.cam.addTrauma(1); sim.music.mode('boss'); } }, { wait: 1.8 }, { say: [['DEV', 'my cursor! it is EATING my cursor!'], [ME, 'You came back to save me!'], ['THE BUG', '...who are you?']] }, { wait: .9 }, { say: [['THE BUG', 'yum.']] }, { wait: .5 }, { say: [['DEV 2', 'he is getting away!'], ['DEV', 'i cannot CLICK on anything!']] }], () => { s.step = 'free'; sim.look.on = false; sim.objective = 'Get out!'; sim.music.mode('chase'); sim.hint('It is busy eating. RUN!'); });
+      sim.scene([{ do: () => { sim.cOn = true; sim.cx = EDGE + 200; sim.cy = -60; sim.point(EDGE + 26, 296); } }, { walk: EDGE }, { wait: .7 }, { do: () => { s.hold = at; sim.sound('ui_select'); } }, { cam: EDGE + 60, t: .8 }, { say: [['DEV', 'got you.'], [ME, '...']] }, { do: () => { s.step = 'del'; sim.sound('growl'); } }, { until: () => s.del >= .99 }, { say: [['DEV', 'goodbye, npc_07.']] },
+        { do: () => { g.on = true; g.vy = 260; g.x = EDGE + 150; sim.sound('growl'); sim.cam.addTrauma(.6); } }, { until: () => g.y >= 320 }, { wait: .7 }, { say: [['DEV 2', 'wait. what is THAT?'], ['THE BUG', 'ooooh...']] }, { wait: .5 }, { say: [['THE BUG', 'sweet... little... CURSOR.']] }, { do: () => { s.step = 'bite'; s.bite = 0; s.hold = null; s.del = 0; sim.sound('explosion'); sim.cam.addTrauma(1); sim.music.mode('boss'); } }, { wait: 1.8 }, { say: [['DEV', 'my cursor! it is EATING my cursor!'], [ME, 'You came back to save me!'], ['THE BUG', '...who are you?']] }, { wait: .9 }, { say: [['THE BUG', 'yum.']] }, { wait: .5 }, { say: [['DEV', 'i cannot CLICK on anything!']] }], () => { s.step = 'free'; sim.look.on = false; sim.objective = 'Get out!'; sim.music.mode('chase'); sim.hint('It is busy eating. RUN!'); });
     }
   },
   /** @param {any} sim */ goal(sim) { return sim.gates[0] && sim.ctl.anim.x < LOCK ? 582 : ['free', 'out'].includes(sim.v.step) ? OUT + 4 : EDGE + 4; },

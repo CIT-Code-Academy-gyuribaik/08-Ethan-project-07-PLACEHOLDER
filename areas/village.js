@@ -1,13 +1,14 @@
 // @ts-check
-// WILLOWMERE. He is the first quest NPC and stands on a stone by the well. He cannot move, only say his line, and he
-// watches the devs add, delete and test. Then a patch takes the stone away: he falls, and he can walk.
+// WILLOWMERE. He is the first quest NPC and stands by the well. He cannot move, only say his line, and he watches the devs
+// add, delete and test. Then a patch lets him move. (2026-12-29 the user: no stone any more. The patch line is the user's:
+// "A step towards fixing something special".)
 // The others never notice anything. They say the same things over and over.
 import { prop } from '../props.js';
 import { critter } from '../critters.js';
 import { DOG, ST, PEOPLE, hash, ROSE, OCHRE, INK, STEEL, PALE, GOLD, R_DARK } from '../kit.js';
 
 import { drawBird } from '../puzzle.js';
-const SPOT = 720, STONE = 272, GATE = 1868, FELIX = 500, LAMPS = [[1228, 200], [1004, 208], [612, 232]], FORGE = 1302, BURN = 5.5, MIRA = 1010, BRAM = 1330, TOBB = 1640;
+const SPOT = 720, FEET = 320, GATE = 1868, FELIX = 500, LAMPS = [[1228, 200], [1004, 208], [612, 232]], FORGE = 1302, BURN = 5.5, MIRA = 1010, BRAM = 1330, TOBB = 1640;
 const ME = 'YOU';
 // the crow's way home over the roofs, and what it has picked up from the neighbours
 const DUCK = 826;
@@ -69,9 +70,9 @@ export default {
   ],
   /** @param {any} sim */
   init(sim) {
-    const s = sim.v = { day: 1, step: 'title', n: 0, q1: false, q2: false, lit: [false, false, false], tx: 1500, tgo: 1500, fire: 0, /** @type {any} */ crow: null, /** @type {any} */ stone: null, copies: 0, duck: false, lift: 0, /** @type {any} */ box: null, out: false };
+    const s = sim.v = { day: 1, step: 'title', n: 0, q1: false, q2: false, lit: [false, false, false], tx: 1500, tgo: 1500, fire: 0, /** @type {any} */ crow: null, stuck: false, copies: 0, duck: false, lift: 0, /** @type {any} */ box: null, out: false };
     sim.objective = ''; const fresh = !(sim.data?.day > 1);
-    if (fresh) { s.stone = sim.world.addSolid(SPOT - 16, STONE, 32, 320 - STONE); sim.place(SPOT, STONE); sim.bound = true; } else { s.day = 2; s.step = 'free'; s.duck = true; }
+    if (fresh) { s.stuck = true; sim.place(SPOT, FEET); sim.bound = true; } else { s.day = 2; s.step = 'free'; s.duck = true; }
     const point = (/** @type {number} */ x, /** @type {number} */ y) => () => { sim.cOn = true; sim.point(x, y); }, felix = () => sim.folk.find((/** @type {any} */ f) => f.name === 'FELIX');
     const line = [[ME, 'Welcome to Willowmere, traveler! Looks like rain!'], [ME, 'Quest! Light our three roof lamps!'], ['TRAVELER', '(skip)']];
     const boxed = (/** @type {number} */ x, /** @type {number} */ y, /** @type {() => void} */ gone) => [{ do: () => { s.box = { x, y, f: false }; sim.sound('ui_select'); } }, { wait: 1.1 }, { do: () => { s.box.f = true; sim.sound('hit'); sim.cam.addTrauma(.25); gone(); } }, { wait: .25 }, { do: () => { s.box = null; } }, { wait: .5 }];
@@ -82,12 +83,12 @@ export default {
       () => sim.scene([{ do: point(FELIX + 30, 250) }, { cam: FELIX + 40, t: 1.8 }, { say: [['FELIX', 'I am writing a song. It has one verse so far.'], ['DEV', 'does anybody ever talk to Felix?'], ['DEV 2', 'nobody. delete him.']] }, ...boxed(FELIX, 306, () => { felix().gone = true; }), { wait: .8 }, { cam: 'hero', t: 1.4 }, { say: [[ME, 'Felix?']] }], next),
       () => sim.scene([{ do: point(1060, 200) }, { cam: MIRA, t: 1.8 }, { say: [['DEV', 'testing. can they float?']] }, { do: () => { s.up = true; sim.sound('jump', { pitch: .6 }); } }, { until: () => s.lift >= 90 }, { say: [['MIRA', 'Fresh bread! Two coppers!'], ['DEV 2', 'ok. turn it off.']] }, { do: () => { s.up = false; } }, { until: () => s.lift <= 0 }, { do: () => { sim.sound('land_hard'); sim.cam.addTrauma(.5); } }, { wait: .7 }, { say: [['MIRA', 'Fresh bread! Two coppers!'], ['DEV', 'ship it. new patch going out.']] }, { do: point(SPOT + 40, 190) }, { cam: 'hero', t: 1.4 }], patch),
     ];
-    const patch = () => { sim.music.hush(); sim.card('PATCH 1.1', '', 3, true); sim.sound('error'); sim.after2 = () => sim.scene([{ say: [['SYSTEM', 'patch 1.1: removed one old stone.']] }, { do: () => { sim.world.removeSolid(s.stone); s.stone = null; sim.sound('explosion', { pitch: 1.6 }); sim.cam.addTrauma(.4); } }, { wait: .9 }, { do: () => { sim.cam.addTrauma(.4); sim.sound('land_hard'); } }, { wait: 1.3 }, { say: [[ME, 'Ow.'], [ME, '...I moved.']] }], () => { s.day = 2; s.step = 'free'; s.tx = s.tgo = 1500; sim.bound = false; sim.cOn = false; sim.music.hush(false); sim.objective = 'You can move!'; sim.hint('ARROWS to walk. SPACE to jump. E to talk.'); sim.save(SPOT); }); };
+    const patch = () => { sim.music.hush(); sim.card('PATCH 1.1', '', 3, true); sim.sound('error'); sim.after2 = () => sim.scene([{ say: [['SYSTEM', 'patch 1.1: A step towards fixing something special.']] }, { do: () => { s.stuck = false; sim.sound('ui_open', { pitch: .7 }); sim.cam.addTrauma(.3); } }, { wait: 1.1 }, { say: [[ME, '...I moved.']] }], () => { s.day = 2; s.step = 'free'; s.tx = s.tgo = 1500; sim.bound = false; sim.cOn = false; sim.music.hush(false); sim.objective = 'You can move!'; sim.hint('ARROWS to walk. SPACE to jump. E to talk.'); sim.save(SPOT); }); };
     const goal = s.goal = () => { const n = +s.q1 + +s.q2; sim.objective = n === 2 ? 'The gate is open. Go!' : `Beginner quests: ${n} of 2`; if (n === 2) sim.open(0); };
     const won = () => { s.step = 'free'; goal(); sim.sound('pickup'); sim.save(sim.ctl.anim.x); if (s.q1 && s.q2) sim.hint('Both quests done. The gate is open!'); };
     s.won = won;
     sim.uses = [
-      { x: SPOT, y: STONE, r: 20, label: 'say your line', on: () => s.step === 'greet', act: () => { sim.talk(line); s.step = 'said'; sim.after = () => { s.tgo = 1780; const f = SHOW[s.n++]; f(); }; } },
+      { x: SPOT, r: 20, label: 'say your line', on: () => s.step === 'greet', act: () => { sim.talk(line); s.step = 'said'; sim.after = () => { s.tgo = 1780; const f = SHOW[s.n++]; f(); }; } },
       { x: FORGE, r: 9, label: 'take a flame', on: () => s.step === 'flame', act: () => { s.step = 'lamps'; s.fire = BURN + 2; sim.sound('ignite'); sim.objective = 'Light the lamps on the roofs!'; } },
       ...LAMPS.map(([x, y], i) => ({ x, y, r: 16, label: 'light the lamp', on: () => s.step === 'lamps' && !s.lit[i], act: () => { s.lit[i] = true; s.fire = BURN; sim.sound('ignite'); const n = s.lit.filter((v) => !v).length; if (n) sim.objective = n === 2 ? 'Two more lamps!' : 'One more lamp!'; else { s.fire = 0; s.q1 = true; won(); } } })),
       { x: MIRA, r: 18, label: 'talk to Mira', on: () => true, act: () => { const go = s.step === 'free' && !s.q2; sim.talk(go ? [['MIRA', 'Fresh bread! Two coppers!'], ['MIRA', 'Quest! Stop the bread thief!']] : [['MIRA', 'Fresh bread! Two coppers!']]); if (go) { s.step = 'crow'; s.crow = { x: MIRA - 24, y: 300, i: 0, dir: 1 }; sim.after = () => { sim.sound('jump', { pitch: 1.8 }); sim.objective = 'Catch the crow!'; sim.hint('There is a ladder by the smithy.'); }; } } },
@@ -100,12 +101,12 @@ export default {
     if (sim.data?.made) s.begin();
   },
   /** @param {any} sim @param {number} x */
-  resume(sim) { const s = sim.v; s.day = 2; s.step = 'free'; s.duck = true; s.lit.fill(s.q1); sim.bound = false; if (s.stone) { sim.world.removeSolid(s.stone); s.stone = null; } s.goal(); sim.after2 = null; s.felix = true; },
+  resume(sim) { const s = sim.v; s.day = 2; s.step = 'free'; s.duck = true; s.lit.fill(s.q1); sim.bound = false; s.stuck = false; s.goal(); sim.after2 = null; s.felix = true; },
   /** @param {any} sim @param {number} dt @param {any} A */
   update(sim, dt, A) {
     const s = sim.v; if (s.day === 2) { const f = sim.folk.find((/** @type {any} */ q) => q.name === 'FELIX'); f.gone = true; }
     if (s.step === 'title') { if (sim.hit('confirm') || sim.hit('interact') || sim.hit('jump') || sim.hit('right') || sim.hit('left') || (sim.demo && sim.t > 1)) { s.step = 'make'; sim.sound('ui_open'); sim.swap('editor', {}, { out: 20, hold: 10, in: 20 }); } return; }
-    if (s.stone && s.step === 'greet' && !s.tried && (sim.hit('left') || sim.hit('right') || sim.hit('jump'))) { s.tried = true; sim.hint('You cannot move. You are an NPC. Press E to say your line.'); sim.sound('error'); }
+    if (s.stuck && s.step === 'greet' && !s.tried && (sim.hit('left') || sim.hit('right') || sim.hit('jump'))) { s.tried = true; sim.hint('You cannot move. You are an NPC. Press E to say your line.'); sim.sound('error'); }
     const d = s.tgo - s.tx, v = 130 * dt; s.tx += Math.abs(d) < v ? d : Math.sign(d) * v; s.tv = Math.abs(d) < v ? 0 : Math.sign(d);
     if (s.step === 'come' && s.tv === 0) { s.step = 'greet'; sim.objective = 'Say your line.'; }
     s.lift = s.up ? Math.min(90, s.lift + 46 * dt) : s.lift > 0 ? Math.max(0, s.lift - (s.fall = (s.fall ?? 0) + 700 * dt) * dt) : 0;
@@ -126,14 +127,14 @@ export default {
     }
   },
   /** where the autopilot wants to be @param {any} sim */
-goal(sim) { const s = sim.v; return s.step === 'flame' ? FORGE : s.step === 'lamps' ? LAMPS[s.lit.indexOf(false)][0] : s.step === 'crow' ? PERCH[s.crow.i][0] : s.step !== 'free' ? SPOT : sim.ctl.anim.y < 234 && !s.stone && !(s.q1 && s.q2) ? 505 : !s.q1 ? BRAM : !s.q2 ? MIRA : 2560; },
+goal(sim) { const s = sim.v; return s.step === 'flame' ? FORGE : s.step === 'lamps' ? LAMPS[s.lit.indexOf(false)][0] : s.step === 'crow' ? PERCH[s.crow.i][0] : s.step !== 'free' ? SPOT : sim.ctl.anim.y < 234 && !s.stuck && !(s.q1 && s.q2) ? 505 : !s.q1 ? BRAM : !s.q2 ? MIRA : 2560; },
   /** up the ladder first, when the way is over the roofs @param {any} h */
   route(h) { const s = h.sim.v; return (s.step === 'lamps' || s.step === 'crow') && h.sim.ctl.anim.y > 260 ? [[Infinity, { climb: 'up', x: 1364 }]] : []; },
   /** @param {any} sim @param {any} r @param {any} A */
   draw(sim, r, A) {
     const s = sim.v, T = sim.t, b = r.batch, P = PEOPLE, face = (/** @type {number} */ x) => (A.x > x ? 1 : -1);
     if (s.tx < 1700 && s.step !== 'title' && (s.day === 1 || s.out)) { const p = P.traveler.pose; p.turn = s.tv || (SPOT > s.tx ? 1 : -1); p.legs = s.tv ? 'walk' : 'stand'; p.stride = (s.tx / 34) % 1; const hop = !s.tv ? T % 1.3 : 9, up = hop < 0.45 ? Math.round(Math.sin(hop / 0.45 * Math.PI) * 11) : 0; p.air = up; P.traveler.build(); P.traveler.draw(r, Math.round(s.tx), 320 - up); }
-    if (s.stone) { b.style(ST.solid); b.rect(SPOT - 16, STONE, 32, 48, STEEL[0]); b.rect(SPOT - 18, STONE, 36, 5, STEEL[2]); b.rect(SPOT - 18, STONE, 36, 1, STEEL[3]); b.rect(SPOT - 19, 314, 38, 6, STEEL[1]); for (const [x, y, w] of [[-12, 12, 10], [2, 18, 11], [-9, 27, 14], [1, 36, 12]]) b.rect(SPOT + x, STONE + y, w, 1, R_DARK[3]); const y = STONE - 46 + Math.floor(T * 2) % 2 * 2; b.style(ST.glow); b.rect(SPOT - 2, y, 5, 10, GOLD); b.rect(SPOT - 2, y + 12, 5, 4, GOLD); }
+    if (s.stuck) { const y = FEET - 46 + Math.floor(T * 2) % 2 * 2; b.style(ST.glow); b.rect(SPOT - 2, y, 5, 10, GOLD); b.rect(SPOT - 2, y + 12, 5, 4, GOLD); }   // his quest mark while he is stuck
     for (const [x, on] of /** @type {[number, boolean][]} */ ([[MIRA, s.step === 'free' && !s.q2], [BRAM + 14, s.step === 'free' && !s.q1]])) if (on && s.day === 2) { const y = 276 + Math.floor(T * 2) % 2 * 2; b.style(ST.glow); b.rect(x - 2, y, 4, 8, GOLD); b.rect(x - 2, y + 10, 4, 3, GOLD); }
     if (s.duck) { b.style(ST.solid); const x = DUCK; b.rect(x - 11, 312, 24, 8, STEEL[1]); b.rect(x - 11, 312, 24, 2, STEEL[3]); critter(b, 'duck', x, 313, 1, 0, 1); }
     void DOG; for (let i = 0; i < s.copies; i++) { const p = P.mira.pose; p.legs = 'stand'; p.turn = -1; p.hands.fill(NaN); if (T % 4 < 2) p.hands.set([8, 20 + (Math.floor(T * 6) % 2) * 2, NaN, NaN]); P.mira.build(); P.mira.draw(r, 888 + i * 18, 320); }

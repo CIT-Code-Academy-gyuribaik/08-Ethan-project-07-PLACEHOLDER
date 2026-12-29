@@ -12,7 +12,7 @@ import desk from './areas/desk.js'; import leak from './areas/leak.js'; import l
 import fair from './areas/fair.js'; import train from './areas/train.js'; import options from './areas/options.js'; import mountain from './areas/mountain.js'; import castle from './areas/castle.js'; import games from './areas/games.js'; import pMountain from './plans/mountain.json' with { type: 'json' }; import pCastle from './plans/castle.json' with { type: 'json' }; import pGames from './plans/games.json' with { type: 'json' }; import pFair from './plans/fair.json' with { type: 'json' }; import pTrain from './plans/train.json' with { type: 'json' }; import pOptions from './plans/options.json' with { type: 'json' };
 import roofs from './areas/roofs.js'; import valley from './areas/valley.js'; import folders from './areas/folders.js'; import pRoofs from './plans/roofs.json' with { type: 'json' }; import pValley from './plans/valley.json' with { type: 'json' }; import pFolders from './plans/folders.json' with { type: 'json' };
 import testroom from './areas/testroom.js'; import pTestroom from './plans/testroom.json' with { type: 'json' };
-import editor from './areas/editor.js'; import pEditor from './plans/editor.json' with { type: 'json' };
+import editor from './areas/editor.js'; import pEditor from './plans/editor.json' with { type: 'json' }; import menu from './areas/menu.js'; import pMenu from './plans/menu.json' with { type: 'json' };
 import course from './areas/course.js'; import pCourse from './plans/course.json' with { type: 'json' };
 import seven from './areas/seven.js'; import pSeven from './plans/seven.json' with { type: 'json' };
 import { createFight } from './fight.js'; import { startOver, stepOver, drawOver } from './gameover.js'; import { lv, stepLevel } from './diff.js'; import { tears } from './stuff.js'; import { paintDecor, createDecor } from './decor.js'; import { firesOf, drawFire } from './fire.js';
@@ -21,7 +21,7 @@ import pVillage from './plans/village.json' with { type: 'json' }; import pRoad 
 import pClock from './plans/clockworks.json' with { type: 'json' }; import pUnfinished from './plans/unfinished.json' with { type: 'json' };
 
 /** @type {Record<string, { def: any, plan: any }>} */
-export const AREAS = { editor: { def: editor, plan: pEditor }, course: { def: course, plan: pCourse }, village: { def: village, plan: pVillage }, fields: { def: fields, plan: pFields }, twin: { def: twin, plan: pTwin }, oldtown: { def: oldtown, plan: pOld }, fair: { def: fair, plan: pFair }, train: { def: train, plan: pTrain }, options: { def: options, plan: pOptions }, mountain: { def: mountain, plan: pMountain }, castle: { def: castle, plan: pCastle }, games: { def: games, plan: pGames }, sea: { def: sea, plan: pSea }, road: { def: road, plan: pRoad }, clockworks: { def: clockworks, plan: pClock }, unfinished: { def: unfinished, plan: pUnfinished }, grid: { def: grid, plan: pGrid }, desk: { def: desk, plan: pDesk }, leak: { def: leak, plan: pLeak }, lockdown: { def: lockdown, plan: pLock }, roofs: { def: roofs, plan: pRoofs }, valley: { def: valley, plan: pValley }, folders: { def: folders, plan: pFolders }, testroom: { def: testroom, plan: pTestroom }, seven: { def: seven, plan: pSeven }, ...Object.fromEntries(Object.entries(ROOM_DEFS).map(([id, def]) => [id, { def, plan: /** @type {any} */ (pRooms)[id] }])) };
+export const AREAS = { menu: { def: menu, plan: pMenu }, editor: { def: editor, plan: pEditor }, course: { def: course, plan: pCourse }, village: { def: village, plan: pVillage }, fields: { def: fields, plan: pFields }, twin: { def: twin, plan: pTwin }, oldtown: { def: oldtown, plan: pOld }, fair: { def: fair, plan: pFair }, train: { def: train, plan: pTrain }, options: { def: options, plan: pOptions }, mountain: { def: mountain, plan: pMountain }, castle: { def: castle, plan: pCastle }, games: { def: games, plan: pGames }, sea: { def: sea, plan: pSea }, road: { def: road, plan: pRoad }, clockworks: { def: clockworks, plan: pClock }, unfinished: { def: unfinished, plan: pUnfinished }, grid: { def: grid, plan: pGrid }, desk: { def: desk, plan: pDesk }, leak: { def: leak, plan: pLeak }, lockdown: { def: lockdown, plan: pLock }, roofs: { def: roofs, plan: pRoofs }, valley: { def: valley, plan: pValley }, folders: { def: folders, plan: pFolders }, testroom: { def: testroom, plan: pTestroom }, seven: { def: seven, plan: pSeven }, ...Object.fromEntries(Object.entries(ROOM_DEFS).map(([id, def]) => [id, { def, plan: /** @type {any} */ (pRooms)[id] }])) };
 export const stackDepth = blockoutScene(pVillage, { view: [W, H], figures: false }).stack.depth;
 /** what runs now, for the checks */
 export const live = { sim: /** @type {any} */ (null), lights: /** @type {any[]} */ ([]) };
@@ -42,7 +42,7 @@ for (const f of [FONT_UI, FONT_BOLD]) for (const k of [...f.kern.keys()]) if ('.
 /** the desktop app (desktop/main.cjs) opens the game with ?release=1 */
 export const RELEASE = typeof location !== 'undefined' && new URLSearchParams(location.search).get('release') === '1';
 /** key names in prompts become controller buttons while a controller is used @param {string} s @param {any} input */
-export const keyNames = (s, input) => input?.lastDevice !== 'gamepad' ? s : s.replace(/\b(SPACE|ARROWS|TAB|E|Q|C|P|R|M)\b/g, (k) => ({ SPACE: 'A', ARROWS: 'STICK', TAB: 'BACK', E: 'Y', Q: 'LB', C: 'B', P: 'START', R: 'R3', M: 'L3' })[k] ?? k);
+export const keyNames = (s, input) => input?.lastDevice !== 'gamepad' ? s : s.replace(/\b(SPACE|ARROWS|TAB|ESC|E|Q|C|P|R|M)\b/g, (k) => ({ SPACE: 'A', ARROWS: 'STICK', TAB: 'BACK', E: 'Y', Q: 'LB', C: 'B', P: 'START', R: 'R3', M: 'L3', ESC: 'B' })[k] ?? k);
 const OPTS = ['DIFFICULTY', 'MUSIC', 'SOUNDS', 'FULL SCREEN', ...(RELEASE ? ['QUIT GAME'] : [])];
 const full = () => typeof document !== 'undefined' && (!!document.fullscreenElement || (typeof screen !== 'undefined' && innerHeight >= screen.height && innerWidth >= screen.width));
 const music = createMusic(), BIG = scaleFont(FONT_BOLD, 5), MEDIUM = scaleFont(FONT_BOLD, 3), TEXT = scaleFont(FONT_UI, 2), SMALL = FONT_BOLD;
@@ -139,7 +139,7 @@ export function createArea(app, id, data) {
     /** @param {string} a */ hit(a) { return !demo && app.input.pressed(a); },
     reset() {
       Object.assign(sim, { t: 0, tick: 0, done: false, doneT: 0, named: false, dead: 0, deadX: 0, deadY: 0, safe: 0, moved: RUN.started, wall: -999, chasing: false, live: !!def.broken, broken: !!def.torn || RUN.seen.has('leak'), bound: false, hold: 0, queue: [], say: null, sayT: 0, sayAge: 0, after: null, after2: null,
-        told: new Set(), toast: '', toastT: 0, cardS: null, fadeT: 0, fadeCb: null, leaving: false, stuck: 0, hop: 0, calm: 0, quiet: 0, frozen: false, grace: 0, sea: 0, paused: false, slow: false, eT: 0, lastGoal: NaN, objective: '', uses: [], v: {}, box: { t: 0, x: 0, y: 0, cool: 1.6, flash: 0 }, cx: 0, cy: 80, cOn: false, saved: null });
+        told: new Set(), puffs: /** @type {any[]} */ ([]), stop: 0, toast: '', toastT: 0, cardS: null, fadeT: 0, fadeCb: null, leaving: false, stuck: 0, hop: 0, calm: 0, quiet: 0, frozen: false, grace: 0, sea: 0, paused: false, slow: false, eT: 0, lastGoal: NaN, objective: '', uses: [], v: {}, box: { t: 0, x: 0, y: 0, cool: 1.6, flash: 0 }, cx: 0, cy: 80, cOn: false, saved: null });
       here.map = MAP; live.sim = sim; live.lights = lights;
       sim.world = createMoverWorld(MAP);
       const from = Number.isFinite(data.x) ? data.x : RUN.used ? NaN : Number(app.param('from', NaN)), x0 = Number.isFinite(from) ? from : def.start, foot = Number.isFinite(data.y) ? data.y : def.startY ?? floorAt(x0), y0 = def.arrive === 'fall' && !Number.isFinite(from) ? 60 : foot, new1 = !RUN.seen.has(id), far = Math.max(x0, RUN.far[id] ?? 0);
@@ -178,7 +178,7 @@ export function createArea(app, id, data) {
       if (LADDER[id]) { const [x, label, to, tx] = LADDER[id]; sim.uses.push({ x, y: floorAt(x), r: 13, label, on: () => true, act: () => sim.go({ area: to, x: tx }) }); }
       if (def.room && Number.isFinite(from)) { sim.card(def.room.name, '', 1.9); if (new1 && [...RUN.seen].filter((k) => k in ROOMS).length === 1) sim.hint('A hidden place! Press TAB to see your map.'); }
       if (id === 'grid' && [...RUN.powers].some((k) => k !== 'flute')) sim.hint('Your moves do not work here.');
-      if (id === 'village' && !RUN.started && !demo) sim.saved = loadSave();
+      if (id === 'menu' && !RUN.started && !demo) sim.saved = loadSave();
       sim.plan();
     },
     // ---- what the areas call ------------------------------------------------------------------------------------
@@ -216,7 +216,7 @@ export function createArea(app, id, data) {
     /** a shut gate opens @param {number} i */
     /** a gate comes back (a door on a timer) @param {number} i */ close(i) { if (sim.gates[i]) return; const [x, y, w, h] = def.gates[i]; sim.gates[i] = sim.world.addSolid(x, 0, w, y + h); sim.sound('land_hard'); cam.addTrauma(0.15); },
     /** Pixel comes along from now on (the server hack in the old town) */ keepPixel() { RUN.pixel = true; sim.save(sim.ctl.anim.x, sim.ctl.anim.y); }, hasPixel: () => RUN.pixel,
-    open(i) { if (!sim.gates[i]) return; sim.world.removeSolid(sim.gates[i]); sim.gates[i] = null; sim.sound('land_hard'); cam.addTrauma(0.15); },
+    open(i) { if (!sim.gates[i]) return; sim.world.removeSolid(sim.gates[i]); sim.gates[i] = null; sim.sound('land_hard'); cam.addTrauma(0.15); { const [x, y, w, h] = def.gates[i]; sim.puff(x + w / 2, y + h, 10); } },   // dust where the gate was
     /** a searchlight's place, k ticks from now @param {number} i */
     beam(i, k = 0) { const [x0, x1, v] = def.beams[i], T = (x1 - x0) / v, u = ((sim.tick + k) / 60 / T) % 2; return Math.round(x0 + (u < 1 ? u : 2 - u) * (x1 - x0)); },
     /** @param {number} x under a roof */ covered(x) { return def.covers.some((/** @type {number[]} */ c) => x > c[0] && x < c[1]); },
@@ -229,7 +229,9 @@ export function createArea(app, id, data) {
     /** what this place must remember */ pack() { if (id !== 'grid') RUN.bags[id] = sim.bag(); },
     bag() { return def.keep || sim.items.length ? { items: sim.items.map((/** @type {any} */ q) => q.got), ...Object.fromEntries((def.keep ?? []).map((/** @type {string} */ k) => [k, sim.v[k]])) } : undefined; },
     /** he gives a lamp its fire @param {number} i */
-    light(i) { if (RUN.lit.has(`${id}:${i}`)) return; if (RUN.fire < 1) { sim.sound('error'); sim.hint('You need a fire. They burn in dangerous places!'); return; } RUN.fire--; RUN.lit.add(`${id}:${i}`); sim.lamp(i); sim.sound('ignite'); sim.sound('power_up'); sim.cam.addTrauma(.15); sim.hint('The lamp burns. You will come back here.'); },
+    /** game feel: little pixel puffs (dust when he jumps and lands, sparks at a lamp) @param {number} x @param {number} y @param {number} n @param {string} [k] */
+    puff(x, y, n, k = 'dust') { if (sim.puffs.length > 120) return; for (let i = 0; i < n; i++) { const a = k === 'spark' ? i / n * TAU : Math.PI + (i / Math.max(1, n - 1)) * Math.PI, v = k === 'spark' ? 70 + hash(i, sim.tick) * 60 : 30 + hash(i, sim.tick) * 40; sim.puffs.push({ x: x + (k === 'dust' ? (i / Math.max(1, n - 1) - .5) * 14 : 0), y, vx: Math.cos(a) * v, vy: k === 'spark' ? Math.sin(a) * v - 30 : -8 - hash(i + 3, sim.tick) * 22, t: k === 'spark' ? .55 : .38, k }); } },
+    light(i) { if (RUN.lit.has(`${id}:${i}`)) return; if (RUN.fire < 1) { sim.sound('error'); sim.hint('You need a fire. They burn in dangerous places!'); return; } RUN.fire--; RUN.lit.add(`${id}:${i}`); sim.lamp(i); { const A = sim.ctl.anim; sim.puff(A.x, A.y - 20, 22, 'spark'); } sim.sound('ignite'); sim.sound('power_up'); sim.cam.addTrauma(.15); sim.hint('The lamp burns. You will come back here.'); },
     /** somewhere else, by a way of his own @param {{ area: string, x: number, y?: number }} q */
     /** straight to another area with the data it should get @param {string} to @param {any} data @param {any} fade */ swap(to, data, fade) { if (sim.leaving) return; sim.leaving = true; app.switchTo(to, data, fade); },
     go(q) { if (sim.leaving || sim.dead > 0) return; sim.leaving = true; RUN.started = true; sim.pack(); sim.sound('whoosh', { gain: .5 }); app.switchTo(q.area, { x: q.x, y: q.y, bag: RUN.bags[q.area], day: 2, via: true }, { out: 10, hold: 2, in: 14 }); },
@@ -248,7 +250,7 @@ export function createArea(app, id, data) {
     },
     /** the last card, for now */ theEnd() { sim.named = true; sim.queue = []; sim.say = null; music.mode('end'); sim.done = true; sim.doneT = 10; sim.leaving = false; if (!demo && !RUN.test) try { localStorage.removeItem(SAVE); } catch { /* private mode */ } },
     /** @param {string} why */
-    die(why) { if (RUN.fly || (RUN.god && why !== 'fall')) return; if (why !== 'fall' && (sim.frozen || sim.grace > 0)) return; if (sim.dead > 0 || (sim.safe > 0 && why !== 'fall') || sim.done || sim.leaving) return; if (sim.fight?.hurt(why)) return; sim.dead = 0.6; if (def.hearts && !sim.redo) startOver(sim, RUN.deaths); sim.redo = false; sim.why = why; RUN.deaths++; sim.deadX = sim.ctl.anim.x; sim.deadY = Math.min(GRID.pxH - 8, sim.ctl.anim.y); sim.sound(sim.broken ? 'error' : 'hurt'); },
+    die(why) { if (RUN.fly || (RUN.god && why !== 'fall')) return; if (why !== 'fall' && (sim.frozen || sim.grace > 0)) return; if (sim.dead > 0 || (sim.safe > 0 && why !== 'fall') || sim.done || sim.leaving) return; if (sim.fight?.hurt(why)) { sim.stop = .07; return; } sim.dead = 0.6; sim.stop = .1; if (def.hearts && !sim.redo) startOver(sim, RUN.deaths); sim.redo = false; sim.why = why; RUN.deaths++; sim.deadX = sim.ctl.anim.x; sim.deadY = Math.min(GRID.pxH - 8, sim.ctl.anim.y); sim.sound(sim.broken ? 'error' : 'hurt'); },
     /** @param {any} fx @param {number} cx @param {number} cy @param {boolean} flash */
     marquee(fx, cx, cy, flash) {
       const x = cx - 24, y = cy - 28, col = flash ? WHITE : MAG, ph = Math.floor(sim.tick / 4) % 6;
@@ -296,6 +298,7 @@ export function createArea(app, id, data) {
     // ---- one tick ---------------------------------------------------------------------------------------------------------
     /** @param {number} dt @param {any} input */
     step(dt, input) {
+      for (const q of sim.puffs) { q.t -= dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vx *= .9; if (q.k === 'spark') q.vy += 160 * dt; else q.vy *= .9; } if (sim.puffs.length) sim.puffs = sim.puffs.filter((/** @type {any} */ q) => q.t > 0);
       sim.t += dt; sim.tick++; if (sim.tick === +app.param('die', 0)) { sim.safe = 0; sim.die('fall'); }   // test: die at this tick (shows GAME OVER where he has hearts)
       if (sim.tick === +app.param('pause', 0)) { sim.paused = true; sim.opt = +app.param('opt', 0); }   // test: open the pause screen at this tick
  sim.toastT = Math.max(0, sim.toastT - dt); if (!sim.done) RUN.ticks++;
@@ -307,7 +310,7 @@ export function createArea(app, id, data) {
       const frozen = sim.hold > 0 || !!sim.cine || sim.fadeT > 0.35 || (sim.cardS && sim.cardS.big);
       if (sim.frozen && !frozen) sim.grace = 0.8; else sim.grace -= dt; sim.frozen = !!frozen; if (!frozen) sim.sea++;      // nothing hurts while he listens, nor right after
       if (sim.dead > 0) {
-        if (sim.over) stepOver(sim, dt, app.input, demo, () => { sim.leaving = true; RUN.started = false; app.switchTo('village'); }); else sim.dead -= dt;
+        if (sim.over) stepOver(sim, dt, app.input, demo, () => { sim.leaving = true; RUN.started = false; app.switchTo('menu'); }); else sim.dead -= dt;
         if (sim.dead <= 0) { sim.zones.respawn(ctl.body); ctl.place(ctl.body.x, ctl.body.y); sim.moves.reset(); if (demo) sim.calm = RUN.deaths * 17 % 60; sim.fight.respawn(); sim.safe = 1.1; sim.box.t = 0; sim.box.cool = 1.6; if (sim.v.boxes) sim.v.boxes = []; if (sim.boss && !sim.boss.won) { sim.boss.reset(); if (sim.music) sim.music.mode(def.music); } if (sim.chasing) sim.wall = Math.min(sim.wall, ctl.body.x - 230); HERO.reset(A.x, A.y, 1); cam.snap(sim.look.on ? sim.look : ctl.body); sim.hop = 0; if (sim.dog && sim.dog.to === undefined) { sim.dog.x = A.x - 22; sim.dog.y = floorAt(Math.max(4, A.x - 22)); sim.trail.length = 0; } sim.plan(); }
       } else if (!sim.done) {
         sim.safe = Math.max(0, sim.safe - dt); world.update(dt); for (const r of sim.rides) r.update(dt);
@@ -319,7 +322,7 @@ export function createArea(app, id, data) {
         if (ctl.body.y < 0) { ctl.body.moveY(-ctl.body.y); ctl.vy = Math.max(0, ctl.vy); }
         if (demo) def.checks.forEach((/** @type {number} */ x, /** @type {number} */ i) => { if (Math.abs(A.x - x) < 8 && !def.free?.includes(x) && !RUN.lit.has(`${id}:${i}`)) { RUN.fire++; sim.light(i); } });
         if (!frozen && !sim.leaving) sim.fight.update(dt, A, hand); else sim.fight.t = 0;
-        sim.fires = sim.fires.filter((/** @type {any} */ q) => { if (Math.abs(q.x - A.x) > 13 || Math.abs(q.y - A.y + 12) > 19) return true; RUN.fire++; RUN.fires.add(`${id}:${q.i}`); sim.sound('ignite'); sim.sound('pickup', { pitch: .7 }); sim.hint(RUN.fires.size === 1 ? 'A FIRE! Carry it to a lamp and press E to light it.' : 'You took the fire.'); return false; });
+        sim.fires = sim.fires.filter((/** @type {any} */ q) => { if (Math.abs(q.x - A.x) > 13 || Math.abs(q.y - A.y + 12) > 19) return true; RUN.fire++; RUN.fires.add(`${id}:${q.i}`); sim.puff(q.x, q.y - 8, 14, 'spark'); sim.sound('ignite'); sim.sound('pickup', { pitch: .7 }); sim.hint(RUN.fires.size === 1 ? 'A FIRE! Carry it to a lamp and press E to light it.' : 'You took the fire.'); return false; });
         if (sim.moves.dash > 0 || sim.moves.pull >= 0 || sim.moves.flung > 6) sim.ghost.push([Math.round(A.x), Math.round(A.y), .22]); for (const g of sim.ghost) g[2] -= dt; if (sim.ghost.length && sim.ghost[0][2] <= 0) sim.ghost.shift();
         sim.zones.update(ctl.body, sim.touch);
         if (Math.abs(A.x - def.start) > 12) sim.moved = RUN.started = true;
@@ -412,11 +415,22 @@ export function createArea(app, id, data) {
     const [x, y] = spotOf(sim.mapAt); let best = 1e9, to = sim.mapAt; for (const k of RUN.seen) { if (k === sim.mapAt) continue; const [a, b] = spotOf(k), f = (a - x) * d[0] + (b - y) * d[1], side = Math.abs((a - x) * d[1]) + Math.abs((b - y) * d[0]); if (f > 4 && f + side * 2 < best) { best = f + side * 2; to = k; } }
     if (to !== sim.mapAt) { sim.mapAt = to; sim.sound('ui_move'); }
   };
-  const u = { BIG,
+  const u = { BIG, MEDIUM, TEXT, font,
     /** @param {number} x @param {number} y @param {number} w @param {number} h @param {number} edge */
     plate(x, y, w, h, edge) { ui.rect(x, y, w, h, edge, 1); ui.rect(x + 1, y + 1, w - 2, h - 2, 0x1a1014, 1); },
     /** @param {string} s @param {number} x @param {number} y @param {number} [c] @param {any} [f] */
     text(s, x, y, c = T.color, f = TEXT) { font.draw(ui, keyNames(s, app.input), x, y, { font: f, color: c, align: 'center', shadow: INK }); },
+  };
+  sim.opts = {                                                          // the settings: the pause screen and the menu screen share them
+    list: OPTS,
+    /** @param {string} k */ value(k) { return k === 'DIFFICULTY' ? lv().name : k === 'MUSIC' ? music.vol : k === 'SOUNDS' ? app.audio.getVolume('sfx') : k === 'FULL SCREEN' ? (full() ? 'ON' : 'OFF') : ''; },
+    /** @param {string} k @param {number} d @param {boolean} go */ change(k, d, go) {
+      if (k === 'DIFFICULTY' && d) { stepLevel(d); sim.sound('ui_move'); }
+      if (k === 'MUSIC' && d) { music.setVol(music.vol + d * .1); sim.sound('ui_move'); }
+      if (k === 'SOUNDS' && d) { const v = Math.min(1, Math.max(0, Math.round((app.audio.getVolume('sfx') + d * .1) * 10) / 10)); app.audio.setVolume('sfx', v); app.audio.setVolume('ui', v); sim.sound('ui_move'); }
+      if (k === 'FULL SCREEN' && (d || go)) { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch { /* not allowed */ } sim.sound('ui_select'); }
+      if (k === 'QUIT GAME' && go) window.close();
+    },
   };
   const looks = createLooks(sim, def), decor = createDecor(sim, def); let half = false, zoomT = 0;
   return {
@@ -427,24 +441,20 @@ export function createArea(app, id, data) {
       if (RUN.panel) { music.update(); return; }
       if (app.input.pressed('music')) music.toggle();
       if (sim.moved && !demo) music.start();
-      if (!sim.moved && sim.saved && app.input.pressed('dash')) { const d = sim.saved; RUN.deaths = d.deaths | 0; RUN.ticks = d.ticks ?? 0; RUN.started = true; sim.leaving = true; const set = (/** @type {any} */ l) => new Set(Array.isArray(l) ? l : []); RUN.bags = d.bags ?? {}; RUN.far = d.far ?? {}; RUN.ways = set(d.rooms === 2 ? d.ways : []); RUN.powers = set(d.powers); RUN.pixel = !!d.pixel; RUN.fire = d.fire | 0; RUN.fires = set(d.fires); RUN.lit = set(d.lit);
+      if (sim.saved && sim.menuPick === 'CONTINUE' && !sim.leaving) { sim.menuPick = null; const d = sim.saved; RUN.deaths = d.deaths | 0; RUN.ticks = d.ticks ?? 0; RUN.started = true; sim.leaving = true; const set = (/** @type {any} */ l) => new Set(Array.isArray(l) ? l : []); RUN.bags = d.bags ?? {}; RUN.far = d.far ?? {}; RUN.ways = set(d.rooms === 2 ? d.ways : []); RUN.powers = set(d.powers); RUN.pixel = !!d.pixel; RUN.fire = d.fire | 0; RUN.fires = set(d.fires); RUN.lit = set(d.lit);
         RUN.seen = Array.isArray(d.seen) ? set(d.seen.filter((/** @type {string} */ k) => k in AREAS)) : new Set(STORY.slice(0, STORY.indexOf(d.area) + 1)); app.switchTo(d.area, { x: d.x, y: d.y, bag: d.bag, day: d.day }); }
       if (sim.moved && !sim.done && def.id !== 'village' && !sim.frozen && !sim.bound && !sim.leaving && app.input.pressed('restart')) { sim.paused = false; sim.safe = 0; sim.redo = true; sim.die('fall'); }
-      if (sim.done && sim.named && sim.doneT > 15 && app.input.pressed('confirm') && !sim.leaving) { sim.leaving = true; RUN.deaths = RUN.ticks = 0; RUN.started = false; forget(); app.switchTo('village'); }
+      if (sim.done && sim.named && sim.doneT > 15 && app.input.pressed('confirm') && !sim.leaving) { sim.leaving = true; RUN.deaths = RUN.ticks = 0; RUN.started = false; forget(); app.switchTo('menu'); }
       if (app.input.pressed('pause') && sim.map) { sim.map = false; sim.sound('ui_back'); } else if (app.input.pressed('pause') && !sim.over && !sim.modal && sim.moved && !sim.done && !sim.leaving && !demo) { sim.paused = !sim.paused; sim.sound(sim.paused ? 'ui_select' : 'ui_back'); }
       if (sim.paused && !demo) {                                       // the settings (right side of the pause screen)
         const I = app.input, n = OPTS.length; sim.opt = sim.opt ?? 0; if (I.pressed('up')) { sim.opt = (sim.opt + n - 1) % n; sim.sound('ui_move'); } if (I.pressed('down')) { sim.opt = (sim.opt + 1) % n; sim.sound('ui_move'); }
-        const k = OPTS[sim.opt], d = I.pressed('left') ? -1 : I.pressed('right') ? 1 : 0, go = I.pressed('confirm');
-        if (k === 'MUSIC' && d) { music.setVol(music.vol + d * .1); sim.sound('ui_move'); }
-        if (k === 'SOUNDS' && d) { const v = Math.min(1, Math.max(0, Math.round((app.audio.getVolume('sfx') + d * .1) * 10) / 10)); app.audio.setVolume('sfx', v); app.audio.setVolume('ui', v); sim.sound('ui_move'); }
-        if (k === 'FULL SCREEN' && (d || go)) { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch { /* not allowed */ } sim.sound('ui_select'); }
-        if (k === 'QUIT GAME' && go) window.close();
+        const k = OPTS[sim.opt], d = I.pressed('left') ? -1 : I.pressed('right') ? 1 : 0, go = I.pressed('confirm'); if (k !== 'DIFFICULTY' && (d || go)) sim.opts.change(k, d, go);
       }
-      if (!demo && ((sim.paused && OPTS[sim.opt ?? 0] === 'DIFFICULTY' && (app.input.pressed('left') || app.input.pressed('right'))) || (id === 'village' && !sim.moved && (app.input.pressed('up') || app.input.pressed('down'))))) {   // difficulty (diff.js)
+      if (!demo && ((sim.paused && OPTS[sim.opt ?? 0] === 'DIFFICULTY' && (app.input.pressed('left') || app.input.pressed('right'))))) {   // difficulty (diff.js)
         stepLevel(app.input.pressed('left') || app.input.pressed('up') ? -1 : 1); sim.sound('ui_move'); if (sim.fight && sim.fight.hp > lv().hearts) sim.fight.hp = lv().hearts; if (sim.fight && sim.paused && sim.fight.hp < 1) sim.fight.hp = 1; }
       if (app.input.pressed('map') && !sim.over && !sim.modal && sim.moved && !sim.done && !sim.leaving && !demo && !sim.paused) { sim.map = !sim.map; sim.mapAt = id; sim.sound(sim.map ? 'ui_select' : 'ui_back'); }
       if (sim.map) sim.lookAround();
-      if (!sim.paused && !sim.map) { sim.step(dt, app.input); if (RUN.fast && !sim.leaving) for (let i = 0; i < 2; i++) sim.step(dt, app.input); if (sim.v.mod === 'fast' && !sim.leaving && !sim.frozen && (half = !half)) sim.step(dt, HELD(app.input)); } music.update();
+      if (sim.stop > 0) sim.stop -= dt; else if (!sim.paused && !sim.map) { sim.step(dt, app.input); if (RUN.fast && !sim.leaving) for (let i = 0; i < 2; i++) sim.step(dt, app.input); if (sim.v.mod === 'fast' && !sim.leaving && !sim.frozen && (half = !half)) sim.step(dt, HELD(app.input)); } music.update();
     },
     time(/** @type {number} */ t) { sim.reset(); for (let i = 0, n = Math.round(t / STEP); i < n; i++) sim.step(STEP, IDLE); },
     render(/** @type {any} */ r) {
@@ -495,6 +505,7 @@ export function createArea(app, id, data) {
       sim.dress.over(r, A);
       if (sim.near && !sim.near.low) { b.style(ST.glow); const x = sim.near.x, y = A.y - 44 + Math.floor(sim.t * 2) % 2; b.rect(x - 1, y, 3, 7, GOLD); b.rect(x - 1, y + 9, 3, 3, GOLD); }
       sim.life.draw(b, 1); sim.life.drawFx(fx);
+      for (const q of sim.puffs) { const big = q.k === 'spark' ? q.t > .3 : q.t > .22, c = q.k === 'spark' ? (q.t > .3 ? 0xfff0b0 : 0xffa040) : 0xd8c8b0; fx.rect(Math.round(q.x) - (big ? 2 : 1), Math.round(q.y) - (big ? 2 : 1), big ? 4 : 2, big ? 4 : 2, c, q.k === 'spark' ? 1 : Math.min(.8, q.t * 2.6)); }
       if (sim.dead > 0) for (let i = 0; i < 18; i++) { const q = 1 - sim.dead / 0.6, a = hash(i, 5) * TAU, d = Math.round(q * 26 * (0.4 + hash(i, 2))); fx.rect(Math.round(sim.deadX + Math.cos(a) * d), Math.round(sim.deadY - 12 + Math.sin(a) * d), 3, 2, sim.broken ? (i % 2 ? MAG : CYAN) : (i % 2 ? PALE[2] : ASH[2]), 1); }
       if (sim.box.t > 0 || sim.box.flash > 0) sim.marquee(fx, sim.box.x, sim.box.y, sim.box.flash > 0);
       for (let i = 0; i < (def.beams ?? []).length; i++) { const x = sim.beam(i), [x0, x1, , f = 320] = def.beams[i]; if (!seen((x0 + x1) / 2, (x1 - x0) / 2 + 80)) continue; for (const [w, a] of [[26, .1], [19, .13]]) fx.poly([x - 3, 0, x + 3, 0, x + w, f, x - w, f], 0xfff2c8, a, 4); fx.rect(x - 20, f - 1, 40, 2, 0xfff2c8, .7); }
@@ -506,23 +517,31 @@ export function createArea(app, id, data) {
     },
     drawUi(/** @type {any} */ q) {
       ui = q; const A = sim.ctl.anim; if (sim.bars > 0 && !sim.done) { const h = Math.round(34 * sim.bars * (2 - sim.bars)); ui.rect(0, 0, W, h, INK, 1); ui.rect(0, H - h, W, h, INK, 1); } if (sim.done) { ending(sim, ui, u); return; }
-      if (!sim.moved && id === 'village') {
-        font.draw(ui, 'PLACEHOLDER', W / 2, 16, { font: BIG, color: GOLD, align: 'center', shadow: INK, outline: INK });
-        u.text('a cosy little village', W / 2, 58, 0xf0c8b8); u.plate(W / 2 - 262, 80, 524, 26, 0x8f6446); if (sim.t % 1.2 < .85) u.text('press SPACE to start', W / 2, 86);
-        if (sim.saved) { u.plate(W / 2 - 90, 112, 180, 26, GOLD); u.text('C  continue', W / 2, 118, GOLD); }
-        { const L = lv(), y = sim.saved ? 144 : 112, w = 300; u.plate(W / 2 - w / 2, y, w, 26, L.color); u.text(`UP DOWN   difficulty:  ${L.name}`, W / 2, y + 6, L.color); }
+      if (!sim.moved && (id === 'village' || id === 'menu')) {
       } else {
         if (sim.objective && !sim.cine) { const bad = sim.objective.startsWith('RETURN'), w = font.measure(sim.objective, TEXT) + 20, j = bad && sim.tick % 40 < 4 ? 2 : 0; u.plate(8 + j, 8, w, 38, bad ? 0xd8402c : 0x8f6446); font.draw(ui, sim.broken ? 'NOW' : 'TO DO', 18 + j, 13, { font: SMALL, color: 0xb89878 }); font.draw(ui, sim.objective, 18 + j, 25, { font: TEXT, color: bad ? 0xff8a58 : 0xf4f0e0 }); }
       }
       if (sim.near && sim.hold <= 0 && !sim.cine) { const s = keyNames(`E  ${'label2' in sim.near ? (sim.near.label2 ? 'light the lamp' : 'this lamp needs a fire') : sim.near.label}`, app.input), w = font.measure(s, TEXT) + 18, x = Math.round(Math.max(4, Math.min(W - w - 4, sim.near.x - cam.x - w / 2))), y = Math.round(sim.near.low ? Math.min(H - 29, A.y - cam.y + 18) : Math.max(4, A.y - cam.y - 76)); u.plate(x, y, w, 25, GOLD); font.draw(ui, s, x + 9, y + 6, { font: TEXT, color: GOLD }); }
       def.ui?.(sim, ui, u); sim.fight.hud(ui, u); if (RUN.fire && !sim.cine && (sim.moved || id !== 'village')) { const w = 18 + RUN.fire * 15, x = W - 94 - w; u.plate(x, 8, w, 26, 0xd8402c); for (let i = 0; i < RUN.fire; i++) { const X = x + 10 + i * 15, k = Math.floor(sim.t * 6 + i) % 2; ui.rect(X, 18, 9, 10, 0xd8402c, 1); ui.rect(X + 1 + k, 14, 5, 6, 0xff8a58, 1); ui.rect(X + 2, 20, 5, 7, 0xff8a58, 1); ui.rect(X + 3, 22, 3, 5, 0xffe6b0, 1); } } sim.boss?.hud(ui, u); for (const [s, x, y, f, c] of sim.marks) font.draw(ui, s, Math.round(x), Math.round(y), { font: f ?? FONT_UI, color: c ?? GOLD }); sim.marks.length = 0;
       if (sim.toastT > 0 && !sim.cine) { const ls = font.wrap(keyNames(sim.toast, app.input), W - 50, TEXT), w = Math.max(...ls.map((/** @type {string} */ l) => font.measure(l, TEXT))) + 28, h = 8 + ls.length * 19; u.plate((W - w) >> 1, H - 5 - h, w, h, sim.tip ? GOLD : sim.broken ? SEA : 0x8f6446); ls.forEach((/** @type {string} */ l, /** @type {number} */ i) => u.text(l, W / 2, H + 1 - h + i * 19, sim.broken ? 0xb0f0dc : 0xffe6b0)); }
-      if (sim.say && (sim.moved || sim.t > 1)) {
-        const [who, text] = sim.say, col = VOICE[who] ?? 0xb8c8e0, w = 600, x = (W - w) >> 1, ls = font.wrap(text, w - 28, TEXT), h = 28 + ls.length * 20, y = sim.moved ? 52 : H - 5 - h;
-        let left = Math.floor(sim.sayAge * 46); u.plate(x, y, w, h, col); font.draw(ui, who, x + 14, y + 8, { font: SMALL, color: col });
-        if (sim.hold > 0 && left > text.length && Math.floor(sim.t * 3) % 2) font.draw(ui, 'SPACE', x + w - 14, y + 8, { font: SMALL, color: col, align: 'right' });
-        ls.forEach((/** @type {string} */ l, /** @type {number} */ i) => { if (left > 0) font.draw(ui, l.slice(0, left), x + 14, y + 22 + i * 20, { font: TEXT, color: 0xf4f0f8 }); left -= l.length + 1; });
+      if (sim.say && (sim.moved || sim.t > 1)) {                       // CASUAL boxes (the user): a speech bubble over whoever talks, a chat box for voices from outside
+        const [who, text] = sim.say, col = VOICE[who] ?? 0xb8c8e0, A = sim.ctl.anim, f = sim.folk?.find((/** @type {any} */ q) => q.name === who && !q.gone), B = sim.boss && sim.boss.name === who ? sim.boss : null;
+        const at = who === 'YOU' ? [A.x, A.y - 44] : f ? [f.at, (f.y ?? A.y) - 44] : B ? [B.x, B.y - 70] : null, sx = at ? Math.round(at[0] - cam.x) : 0, sy = at ? Math.round(at[1] - cam.y) : 0, bubble = !!at && sim.moved && sx > 20 && sx < W - 20 && sy > 40 && sy < H;
+        const ls = font.wrap(text, bubble ? 340 : 480, TEXT), tw = Math.max(...ls.map((/** @type {string} */ l) => font.measure(l, TEXT)), font.measure(who, SMALL) + 20), w = tw + 30, h = 18 + ls.length * 20;
+        const x = bubble ? Math.max(6, Math.min(W - w - 6, sx - (w >> 1))) : (W - w) >> 1, y = bubble ? Math.max(sim.boss?.on ? 92 : 14, sy - h - 12) : sim.moved ? (sim.boss?.on ? 96 : 40) : H - 8 - h,   /* below a boss bar, never over it */ fill = 0x221a24, edge = col;
+        // the box: rounded pixel corners, a soft inner line
+        ui.rect(x + 3, y, w - 6, h, INK, 1); ui.rect(x, y + 3, w, h - 6, INK, 1); ui.rect(x + 1, y + 1, w - 2, h - 2, INK, 1);
+        ui.rect(x + 3, y + 1, w - 6, h - 2, edge, 1); ui.rect(x + 1, y + 3, w - 2, h - 6, edge, 1); ui.rect(x + 2, y + 2, w - 4, h - 4, edge, 1);
+        ui.rect(x + 4, y + 3, w - 8, h - 6, fill, 1); ui.rect(x + 3, y + 4, w - 6, h - 8, fill, 1); ui.rect(x + 4, y + 4, w - 8, 1, 0x3a2c3c, 1);
+        // the tail, down to the one who talks
+        if (bubble) { const tx = Math.max(x + 12, Math.min(x + w - 18, sx - 3)), ty = y + h - 2; for (let i = 0; i < 6; i++) { ui.rect(tx + i - 1, ty + i, 8 - i * 2 + 2, 1, INK, 1); ui.rect(tx + i, ty + i, 8 - i * 2, 1, i < 2 ? fill : edge, 1); } }
+        // the name on a little tag
+        { const nw = font.measure(who, SMALL) + 12, nx = x + 10, ny = y - 7; ui.rect(nx - 1, ny - 1, nw + 2, 13, INK, 1); ui.rect(nx, ny, nw, 11, edge, 1); font.draw(ui, who, nx + 6, ny + 2, { font: SMALL, color: 0x1a1014 }); }
+        let left = Math.floor(sim.sayAge * 46);
+        ls.forEach((/** @type {string} */ l, /** @type {number} */ i) => { if (left > 0) font.draw(ui, l.slice(0, left), x + 15, y + 10 + i * 20, { font: TEXT, color: 0xf4f0f8 }); left -= l.length + 1; });
+        if (sim.hold > 0 && Math.floor(sim.sayAge * 46) > text.length) { const bx = x + w - 14, by = y + h - 10 + (Math.floor(sim.t * 3) % 2); ui.rect(bx, by, 7, 2, col, 1); ui.rect(bx + 1, by + 2, 5, 1, col, 1); ui.rect(bx + 2, by + 3, 3, 1, col, 1); }   // a little arrow: there is more
       }
+
       if (sim.cardS) { const c = sim.cardS, a = Math.min(1, c.t * 3, (c.d - c.t) * 2); if (c.big) { ui.rect(0, 0, W, H, INK, Math.min(1, c.t * 5, (c.d - c.t) * 3)); const g = sim.broken && sim.tick % 37 < 3 ? 4 : 0; if (c.t > .7) { if (g) font.draw(ui, c.a, W / 2 - g, 158, { font: BIG, color: MAG, align: 'center' }); font.draw(ui, c.a, W / 2 + g, 158, { font: BIG, color: g ? CYAN : GOLD, align: 'center' }); } } else { ui.rect(0, 138, W, 68, INK, a * .8); font.draw(ui, c.a, W / 2, 152, { font: MEDIUM, color: GOLD, align: 'center', alpha: a }); if (c.b) u.text(c.b, W / 2, 182); } }
       if (sim.fadeT > 0) ui.rect(0, 0, W, H, INK, Math.min(1, sim.fadeT > .5 ? (1 - sim.fadeT) * 2.2 : sim.fadeT * 2.2));
       drawOver(sim, ui, u);

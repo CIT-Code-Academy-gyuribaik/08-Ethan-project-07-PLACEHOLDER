@@ -71,12 +71,12 @@ export default {
   story: [
     { x: 60, hint: 'This is where the devs test things before they publish them.' },
     { x: 560, lines: [['DEV', 'run the hit test again. harder.']] },
-    { x: 860, lines: [['DEV', 'new idea. the floor is ICE.'], ['DEV 2', 'players will hate it.'], ['DEV', 'ok. no ice. no wait. ice.']] },
+    { x: 860, lines: [['DEV', 'new idea. the floor is ICE.']] },
     { x: 1800, lines: [['DEV 2', 'how high should they jump?'], ['DEV', 'very high. or not at all.']] },
     { x: 1900, hint: 'Wait for the BIG jump, then go up!' },
     { x: 2360, hint: 'Flowers! Q, and Q again in the air!' },
     { x: 2960, hint: 'The blocks change by themselves. Jump just BEFORE they do!' },
-    { x: 3860, lines: [['DEV', 'the floor is lava.'], ['DEV 2', 'that is a game for children.'], ['DEV', 'the floor is SOMETIMES lava.']] },
+    { x: 3860, lines: [['DEV', 'the floor is lava.'], ['DEV', 'the floor is SOMETIMES lava.']] },
     { x: 3930, hint: 'When the floor turns red, stand on a block!' },
     { x: 5500, lines: [['DEV 2', 'something in here does not belong. look at every object.']] },
     { x: 5560, hint: 'A tester! When it looks, do what the dummies do!' },
@@ -121,7 +121,7 @@ export default {
     if (s.sticker && A.x > 5490 && A.x < 5560 && !s.back) { s.back = true; sim.music.mode('lab'); } s.glow = Math.max(0, (s.glow ?? 0) - dt);
     // ---- the testers
     const q = sim.dead > 0 ? -1 : lookAt(A.x); if (q !== L.z) { L.z = q; L.s = 'away'; L.t = q < 0 ? 0 : LOOKS[q][2]; L.n = 0; L.ok = 0; if (q < 0 && A.x > 5400) sim.fight.heal(); } L.red = Math.max(0, L.red - dt); s.held = !A.grounded; s.rest = Math.max(0, s.rest - dt);
-    if (sim.tune > .9 && s.rest <= 0 && q >= 0 && L.s === 'away') { s.fun = 3.2; s.rest = 9; sim.tell(['DEV 2', 'haha. look. they dance.']); } if (s.fun > 0) s.fun -= dt;
+    if (sim.tune > .9 && s.rest <= 0 && q >= 0 && L.s === 'away') { s.fun = 3.2; s.rest = 9; sim.tell(); } if (s.fun > 0) s.fun -= dt;
     if (q >= 0) { const [a, , away, warn, look, list] = LOOKS[q], J = list[L.n % list.length] === 'J'; sim.cOn = true; if (!sim.frozen) {
       if (L.s === 'away') { if (s.fun <= 0 && (L.t -= dt) <= 0) { L.s = 'warn'; L.t = warn; sim.sound('error', { gain: .45, pitch: J ? 1.5 : 1 }); } }
       else if (L.s === 'warn') { if ((L.t -= dt) <= 0) { L.s = 'look'; L.t = look; L.ok = 0; sim.sound('ui_select'); } }

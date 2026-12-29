@@ -4,8 +4,43 @@
 //   phase 2  ECHO    it runs his own path one second behind him. Keep moving, and lead it under the pen
 import { prop } from './props.js';
 import { hash, MAG, CYAN, WHITE, INK, PLUM, R_DARK, ST, GOLD } from './kit.js';
-import { drawHim } from './paper.js';
+import { drawHim } from './paper.js'; import { stampText, measure, FONT_TINY } from './engine/ui/font.js';
 const DELAY = 54, LIVE = [.3, .5], SLOT = 40;
+
+/** THE "YOU?" BAR, drawn from the user's design: a pink bar in a thorny plum frame, a name plate on top with a dash for each hp,
+ * three hanging blades on each side and a sparkle at each end. @param {any} ui @param {any} u @param {string} name @param {number} hp @param {number} max @param {boolean} hit @param {number} t @param {boolean} two  PHASE 2 (the user's second picture): crimson, flames, two blades, drips */
+let shown = -1, was = false, pink = 0, lastT = 0;
+function bar(ui, u, name, hp, max, hit, t, two) {
+  const dt = Math.min(.1, Math.max(0, t - lastT)); lastT = t;
+  if (two && !was) { shown = 0; pink = .5; } was = two;   /* feedback 4: phase 2 flashes the screen magenta and the bar refills */
+  if (pink > 0) { ui.rect(0, 0, 640, 360, MAG, pink * .9); pink -= dt; }
+  const P = two ? 0xd8305c : 0xe8709a, P2 = two ? 0xff6a8e : 0xf6a8c8, FL = 0xd04a86, PL = 0x7a4a72, PD = 0x3a1c36, K = INK, R = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ c) => ui.rect(Math.round(x), Math.round(y), w, h, c, 1);
+  const L = 140, W = 360, Y = 46, H = 14, cx = 320; shown = shown < 0 || shown > max ? hp : shown + Math.sign(hp - shown) * Math.min(Math.abs(hp - shown), Math.max(.06, Math.abs(hp - shown) * .12));
+  const star = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ s) => { R(x - 1, y - s, 2, s * 2, P); R(x - s, y - 1, s * 2, 2, P); R(x - 2, y - 2, 4, 4, P2); };
+  // a dark backing, like the black in the user's picture (the grid is white paper)
+  for (let i = 0; i < 6; i++) ui.rect(96 + i * 4, 0, 448 - i * 8, 80 - i * 2, K, .22 + i * .12);
+  // the hanging blades, three each side
+  for (const sx of [-1, 1]) for (let i = two ? 1 : 0; i < 3; i++) { const x = cx + sx * (two ? 50 + i * 44 : 118 + i * 34), y = 6 + (i === 1 ? 2 : 0); R(x - 3, y, 6, 2, PL); R(x - 2, y + 2, 4, 14, K); R(x - 2, y + 2, 1, 14, PL); R(x + 1, y + 2, 1, 14, PL); star(x, y + 22, 3); if (i === 1) R(x - 1, y + 16, 2, 2, P); }
+  // the bar: a plum frame with thorns at both ends
+  R(L - 4, Y - 4, W + 8, H + 8, K); R(L - 2, Y - 2, W + 4, 2, PL); R(L - 2, Y + H, W + 4, 2, PL); R(L - 4, Y, 2, H, PL); R(L + W + 2, Y, 2, H, PL);
+  R(L, Y, W, H, 0x1e0c22); const fw = Math.max(0, Math.round(W * shown / max));
+  for (let i = fw + 4; i < W - 2; i += 6) for (let j = 0; j < H; j += 2) { const h = hash(i * 13 + j, Math.floor(t * 6)); if (h < .16) R(L + i, Y + j, h < .05 ? 4 : 2, 2, h < .05 ? 0x4a1c4a : 0x30163a); }   /* feedback 2: the empty part is darker, with a corrupted flicker */ R(L, Y, fw, H, hit && shown > hp - .01 ? 0xffffff : P);   /* white on a hit, not while it refills */ if (fw > 4) { R(L + 2, Y + 2, fw - 4, 2, P2); R(L, Y + H - 2, fw, 2, two ? 0x8a1838 : 0xb04870); }
+  if (two && fw > 8 && fw < W) for (let j = 0; j < H; j += 2) R(L + fw, Y + j, 2 + ((j * 7 + Math.floor(t * 9)) % 5) * 2, 2, (j / 2) % 2 ? 0x8a1838 : P);   /* a ragged end */
+  /* flames: little pink licks that flicker, phase 2 only */ const flame = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ h, /** @type {number} */ d) => { if (!two) return; const k = Math.floor(t * 8 + x) % 3; for (let i = 0; i < h; i += 2) R(x + d * Math.round(Math.sin(i * .5 + k) * 3) - 2, y - i, Math.max(2, 10 - i / 2), 2, i < h / 3 ? 0x8a1838 : i < h * .7 ? FL : P2); };
+  for (const sx of [-1, 1]) { flame(cx + sx * 74, 34, 22, sx); flame(cx + sx * 94, 44, 14, sx); flame(cx + sx * 46, 14, 14, -sx); flame(L + (sx < 0 ? -14 : W + 12), Y - 2, 20, sx); flame(L + (sx < 0 ? -26 : W + 24), Y + 8, 12, sx); if (two) for (const q of [0, 6, 10]) R(cx + sx * (W / 2 - 14 - q), Y + H + 4, 2, 8 + (q % 4) * 3 + (Math.floor(t * 2 + q) % 2) * 2, q ? PL : FL); }   /* and drips under the ends */
+  for (const sx of [-1, 1]) { const ex = sx < 0 ? L - 4 : L + W + 4;
+    for (let i = 0; i < 6; i++) { R(ex + sx * (2 + i * 3), Y - 6 - i * 3, 2, 2, PL); R(ex + sx * (2 + i * 3), Y + H + 4 + i * 3, 2, 2, PL); }   /* thorny curls up and down */
+    R(ex + sx * 10, Y - 14, 2, 4, PL); R(ex + sx * 10, Y + H + 10, 2, 4, PL); star(ex + sx * 22, Y + H / 2, 6); }
+  for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) R(cx + sx * (60 + i * 8), Y + H + 4 + (i % 2) * 2, 4, 2, PL);   /* little thorns under the bar */
+  star(cx, Y + H + 12, 5);
+  if (two) for (let i = 0; i < 14; i++) { const a = hash(i, 7), x = L - 20 + a * (W + 40), y = Y + H + 6 - ((t * (14 + a * 16) + i * 9) % 70); R(x + Math.sin(t * 2 + i) * 3, y, i % 3 ? 2 : 3, i % 3 ? 2 : 3, i % 2 ? P2 : FL); }   /* feedback 3: pink bits float up around the bar */
+  // the name plate
+  const pw = 150, px = cx - pw / 2, py = 8, ph = 36; R(px - 2, py, pw + 4, ph, K); R(px, py - 2, pw, 2, PL); R(px, py + ph, pw, 2, PL); R(px - 4, py + 2, 2, ph - 4, PL); R(px + pw + 2, py + 2, 2, ph - 4, PL); R(px, py, pw, ph, 0x1a0e1a);
+  for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) R(cx + sx * (pw / 2 + 4 + i * 3), py + ph - 2 - i * 4 + (i > 2 ? 6 : 0), 2, 2, PL);   /* curls from the plate down to the bar */
+  star(cx, py - 4 + Math.round(Math.sin(t * 3)), two ? 9 : 6); if (two) R(cx - 1, py - 16, 2, 6, P);
+  u.text(name, cx, py + (two ? 2 : 5), P); if (two) { const T = '- PHASE 2 -', w = measure(T, FONT_TINY); stampText({ put: (/** @type {number} */ X, /** @type {number} */ Y2, /** @type {number} */ c) => ui.rect(X, Y2, 1, 1, c, 1) }, T, Math.round(cx - w / 2), py + 19, { color: P2, font: FONT_TINY }); }
+  const dw = 13, gap = 5, all = max * dw + (max - 1) * gap; for (let i = 0; i < max; i++) R(cx - all / 2 + i * (dw + gap), py + ph - 7, dw, 3, i < hp ? P : PD);
+}
 
 /** @param {any} sim @param {{ c: number, half: number, floor: number, hp: number, onPhase: () => void, onWin: () => void }} o */
 export function createMirror(sim, o) {
@@ -100,7 +135,7 @@ export function createMirror(sim, o) {
       }
     },
     /** @param {any} ui @param {any} u */
-    hud(ui, u) { if (!B.on) return; ui.rect(320 - o.hp * 17 - 8, 0, o.hp * 34 + 14, 40, INK, .9); u.text(B.phase === 1 ? 'YOU?' : 'YOU.', 320, 6, MAG); for (let i = 0; i < o.hp; i++) { ui.rect(320 - o.hp * 17 + i * 34, 26, 30, 8, INK, 1); ui.rect(321 - o.hp * 17 + i * 34, 27, 28, 6, i < B.hp ? MAG : R_DARK[2], 1); } },
+    hud(ui, u) { if (!B.on) return; bar(ui, u, B.phase === 1 ? 'YOU?' : 'YOU.', B.hp, o.hp, B.flash > 0, sim.t, B.phase > 1); },   /* the user's own bar design (2026-12-29 screenshot) */
   };
   return B;
 }

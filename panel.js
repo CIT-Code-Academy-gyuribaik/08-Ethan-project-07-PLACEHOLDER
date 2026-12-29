@@ -1,6 +1,8 @@
 // @ts-check
 /** the desktop app (desktop/main.cjs) opens the game with ?release=1: no test panel there */
-const RELEASE = new URLSearchParams(location.search).get('release') === '1';
+/** TEMPORARY (the user, 2026-12-29): T opens the panel in the desktop app too, for testing. SET TO false BEFORE THE STEAM RELEASE. */
+const PANEL_IN_APP = true;
+const RELEASE = typeof location !== 'undefined' && new URLSearchParams(location.search).get('release') === '1';
 // The testing panel (T): go anywhere, take any move, skip to a boss. While it has been used the real save is left alone.
 import { AREAS, RUN, live } from './area.js'; import { ROOMS, POWERS, WAYS } from './world.js'; import { W, H } from './kit.js'; import { lv, stepLevel } from './diff.js'; void W; void H;
 const STORY = [['village', 'Willowmere'], ['fields', 'The fields'], ['twin', 'Ashbrook'], ['fair', 'The fair'], ['train', 'The night train'], ['roofs', 'The rooftops'], ['sea', 'The sea'], ['mountain', 'The mountain'], ['valley', 'The flower valley'], ['castle', 'The castle'], ['road', 'The old road'], ['clockworks', 'Under the road'], ['oldtown', 'First village'], ['unfinished', 'The grey place'], ['grid', 'The white grid'], ['desk', 'The paper'], ['leak', 'The torn world'], ['options', 'The settings'], ['folders', 'Between the folders'], ['games', 'The wrong games'], ['lockdown', 'Machine room'], ['testroom', 'The test room'], ['course', 'The test course'], ['seven', 'The new quest giver']];
@@ -42,5 +44,5 @@ export function createPanel(app) {
     const r = row('Hidden rooms'); for (const [k, q] of Object.entries(ROOMS)) r(q.name, () => go(k), k === here ? 'here' : '');
     const e = row('More'); e('Back to the title', () => location.reload());
   }
-  addEventListener('keydown', (e) => { if (RELEASE) return; if (e.code === 'KeyT' && !e.repeat && !e.metaKey && !e.ctrlKey) { e.preventDefault(); show(!RUN.panel); } else if (e.code === 'Escape' && RUN.panel) { e.stopPropagation(); show(false); } else if (RUN.panel) e.stopImmediatePropagation(); }, true);
+  addEventListener('keydown', (e) => { if (RELEASE && !PANEL_IN_APP) return; if (e.code === 'KeyT' && !e.repeat && !e.metaKey && !e.ctrlKey) { e.preventDefault(); show(!RUN.panel); } else if (e.code === 'Escape' && RUN.panel) { e.stopPropagation(); show(false); } else if (RUN.panel) e.stopImmediatePropagation(); }, true);
 }

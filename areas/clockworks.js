@@ -79,7 +79,6 @@ export default {
     { x: C(1050), hint: 'Wait for it to lift, then run.' },
     { x: AR(60), lines: [[ME, 'They have our names on them.']] },
     { x: E(380), lines: [['DEV', 'please stop running. it is nothing personal.']] },
-    { x: E(1020), lines: [['DEV 2', 'i made those crushers for a boss level. how are you DOING this.']] },
     { x: E(2010), lines: [[ME, 'Is that... home?']] },
   ],
   /** @param {any} sim */

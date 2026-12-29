@@ -41,7 +41,7 @@ export default {
     sim.puz = createDots(sim, { dots: DOTS, floor: 320, done: () => { sim.open(0); sim.cam.addTrauma(.4); sim.hint('You drew a key!'); } });
     s.rip = () => {                                                    // the one thing he should never have done
       s.step = 'rip'; s.t = 0; sim.music.hush(); sim.cam.addTrauma(1); sim.sound('explosion');
-      sim.scene([{ wait: 1.1 }, { say: [[ME, '...oh.']] }, { do: () => { sim.broken = true; sim.sound('error'); sim.sound('explosion', { pitch: .6 }); sim.cam.addTrauma(1); } }, { wait: 1.6 }, { say: [['DEV 2', 'why is my screen RED?'], ['DEV', 'he cut through the paper. he cut through EVERYTHING.'], ['DEV 2', 'this is not one little npc any more.'], ['DEV', 'stop him. use everything we have.']] }, { do: () => { s.step = 'fall'; sim.sound('growl'); sim.cam.addTrauma(1); } }, { wait: 1.2 }], () => sim.leave('leak', { out: 20, hold: 8, in: 24, color: MAG }));
+      sim.scene([{ wait: 1.1 }, { say: [[ME, '...oh.']] }, { do: () => { sim.broken = true; sim.sound('error'); sim.sound('explosion', { pitch: .6 }); sim.cam.addTrauma(1); } }, { wait: 1.6 }, { say: [['DEV 2', 'why is my screen RED?'], ['DEV', 'he cut through the paper. he cut through EVERYTHING.'], ['DEV', 'stop him. use everything we have.']] }, { do: () => { s.step = 'fall'; sim.sound('growl'); sim.cam.addTrauma(1); } }, { wait: 1.2 }], () => sim.leave('leak', { out: 20, hold: 8, in: 24, color: MAG }));
     };
   },
   /** @param {any} sim @param {number} x */
